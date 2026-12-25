@@ -1,45 +1,484 @@
+
 <!doctype html>
 <html lang="en">
+
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Contact | 2M Nutrition</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Contact Us | 2M Nutrition</title>
+
+    <meta name="description" content="Contact 2M Nutrition for product enquiries, orders and customer support in Uganda.">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" href="../assets/css/style.css">
 </head>
+
 <body>
-  <div class="announcement-bar">
-    <div class="container"><p><i class="bi bi-truck"></i> Free delivery in Kampala on orders over UGX 100,000 <span class="announcement-divider">•</span> Call +256 779 211 787</p></div>
-  </div>
-  <header class="main-header">
-    <nav class="navbar navbar-expand-lg">
-      <div class="container">
-        <a class="navbar-brand" href="../index.html"><span class="logo-number">2M</span><span class="logo-text">Nutritional <strong>Supplements</strong></span></a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation"><span class="navbar-toggler-icon"></span></button>
-        <div class="collapse navbar-collapse" id="mainNavigation">
-          <ul class="navbar-nav mx-auto">
-            <li class="nav-item"><a class="nav-link" href="../index.html">Home</a></li>
-            <li class="nav-item dropdown"><a class="nav-link dropdown-toggle" href="shop.html" role="button" data-bs-toggle="dropdown">Shop</a><ul class="dropdown-menu"><li><a class="dropdown-item" href="shop.html">All Categories</a></li><li><a class="dropdown-item" href="categories/weight-management.html">Weight Management</a></li><li><a class="dropdown-item" href="categories/kids-health.html">Kids Health</a></li><li><a class="dropdown-item" href="categories/womens-health.html">Women's Health</a></li><li><a class="dropdown-item" href="categories/mens-health.html">Men's Health</a></li><li><a class="dropdown-item" href="categories/body-building.html">Body Building Supplements</a></li><li><a class="dropdown-item" href="categories/personal-care.html">Personal Care</a></li><li><a class="dropdown-item" href="categories/detox-wellness.html">Detox &amp; Wellness</a></li><li><a class="dropdown-item" href="categories/organic-beverages.html">Organic Beverages</a></li></ul></li>
-            <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
-            <li class="nav-item"><a class="nav-link active" href="contact.html">Contact</a></li>
-          </ul>
-          <div class="language-switcher" id="language-switcher"><i class="bi bi-globe"></i></div>
-          <button class="header-icon" aria-label="Search"><i class="bi bi-search"></i></button>
-          <a class="header-icon cart-icon" href="cart.html" aria-label="Shopping cart"><i class="bi bi-cart3"></i><span class="cart-count">0</span></a>
+
+    <!-- ANNOUNCEMENT BAR -->
+    <div class="announcement-bar text-center">
+        Free delivery in Kampala on orders over UGX 100,000
+        <span class="mx-2">•</span>
+        Call +256 779 211 787
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white">
+        <div class="container">
+
+            <a class="navbar-brand fw-bold" href="../index.html">
+                2M Nutrition
+            </a>
+
+            <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavbar">
+
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html">Home</a>
+                    </li>
+
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="shop.html"
+                            role="button" data-bs-toggle="dropdown">
+                            Shop
+                        </a>
+
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="categories/weight-management.html">Weight Management</a></li>
+                            <li><a class="dropdown-item" href="categories/kids-health.html">Kids Health</a></li>
+                            <li><a class="dropdown-item" href="categories/womens-health.html">Women's Health</a></li>
+                            <li><a class="dropdown-item" href="categories/mens-health.html">Men's Health</a></li>
+                            <li><a class="dropdown-item" href="categories/body-building.html">Body Building</a></li>
+                            <li><a class="dropdown-item" href="categories/personal-care.html">Personal Care</a></li>
+                            <li><a class="dropdown-item" href="categories/detox-wellness.html">Detox & Wellness</a></li>
+                            <li><a class="dropdown-item" href="categories/organic-beverages.html">Organic Beverages</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="about.html">About</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link active" href="contact.html">Contact</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="cart.html">
+                            <i class="bi bi-bag"></i>
+                            Cart <span id="cart-count">0</span>
+                        </a>
+                    </li>
+
+                </ul>
+
+            </div>
         </div>
-      </div>
     </nav>
-  </header>
-  <main>
-    <h1 class="page-title">Contact</h1>
-    <p>For questions, email <a href="mailto:hello@2mnutrition.com">hello@2mnutrition.com</a>.</p>
-  </main>
-  <footer><p>&copy; 2026 2M Nutrition</p></footer>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../assets/js/script.js"></script>
-  <!-- ConveyThis Script Start -->
-  <script src="//cdn.conveythis.com/javascript/conveythis.js?api_key=pub_2663548b866969836cf72d95d6c45199"></script>
-  <!-- ConveyThis Script End -->
+
+
+    <!-- CONTACT HERO -->
+    <section class="contact-hero">
+        <div class="container contact-hero-layout">
+
+            <div class="contact-hero-content">
+
+                <span class="contact-eyebrow">WE ARE HERE TO HELP</span>
+
+                <h1>Let's Talk <span>Nutrition.</span></h1>
+
+                <p>
+                    Have a question about a product, an order, or your wellness journey?
+                    Get in touch with our team. We'd love to hear from you.
+                </p>
+
+                <a href="#contact-form" class="btn btn-success">
+                    Send Us a Message
+                    <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+
+            </div>
+
+            <div class="contact-hero-media">
+                <img src="../assets/images/categories/kids-health.jpg" alt="Happy child representing 2M Nutrition kids health">
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- CONTACT INFORMATION -->
+    <section class="contact-information py-5">
+        <div class="container">
+
+            <div class="text-center mb-5">
+
+                <span class="contact-eyebrow">GET IN TOUCH</span>
+
+                <h2>We're Just a Message Away</h2>
+
+                <p>Choose the easiest way to reach us.</p>
+
+            </div>
+
+            <div class="row g-4">
+
+                <!-- PHONE -->
+                <div class="col-md-4">
+                    <div class="contact-info-card">
+
+                        <div class="contact-icon">
+                            <i class="bi bi-telephone"></i>
+                        </div>
+
+                        <h5>Call Us</h5>
+
+                        <p>Speak directly with our team.</p>
+
+                        <a href="tel:+256779211787">
+                            +256 779 211 787
+                        </a>
+
+                        <a href="tel:+256745600228">
+                            +256 745 600 228
+                        </a>
+
+                    </div>
+                </div>
+
+                <!-- EMAIL -->
+                <div class="col-md-4">
+                    <div class="contact-info-card">
+
+                        <div class="contact-icon">
+                            <i class="bi bi-envelope"></i>
+                        </div>
+
+                        <h5>Email Us</h5>
+
+                        <p>Send us your questions and enquiries.</p>
+
+                        <a href="mailto:mugandashawn1@gmail.com">
+                            mugandashawn1@gmail.com
+                        </a>
+
+                    </div>
+                </div>
+
+                <!-- LOCATION -->
+                <div class="col-md-4">
+                    <div class="contact-info-card">
+
+                        <div class="contact-icon">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+
+                        <h5>Visit Our Store</h5>
+
+                        <p>We look forward to welcoming you.</p>
+
+                        <span>
+                            Mabilizi Complex,<br>
+                            Ground Floor, Room G43,<br>
+                            Kampala, Uganda.
+                        </span>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- QR CODE SECTION -->
+    <section class="contact-qr-section py-5">
+
+        <div class="container">
+
+            <div class="contact-qr-card">
+
+                <div class="contact-qr-text">
+
+                    <span class="contact-eyebrow">SCAN & CONNECT</span>
+
+                    <h2>Connect With 2M Nutrition</h2>
+
+                    <p>
+                        Scan our QR code using your phone camera
+                        to connect with us quickly.
+                    </p>
+
+                </div>
+
+                <div class="contact-qr-image">
+
+                    <!-- PLACE YOUR QR CODE IMAGE IN assets/images/ -->
+                    <!-- Name it qr-code.png -->
+
+                    <img src="../assets/images/qr-code.png"
+                        alt="2M Nutrition QR Code">
+
+                </div>
+
+                <span class="contact-qr-caption">
+                    Scan the QR code to connect with us.
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CONTACT FORM -->
+    <section class="contact-form-section py-5" id="contact-form">
+
+        <div class="container">
+
+            <div class="row g-5 align-items-start">
+
+                <!-- LEFT CONTENT -->
+                <div class="col-lg-5">
+
+                    <div class="contact-form-intro">
+
+                        <span class="contact-eyebrow">CONTACT OUR TEAM</span>
+
+                        <h2>How Can We Help You Today?</h2>
+
+                        <p>
+                            Fill in the form and tell us what you need.
+                            Your email application will open with your message
+                            prepared and addressed to our team.
+                        </p>
+
+                        <div class="contact-promise">
+                            <i class="bi bi-check-circle-fill"></i>
+                            Product enquiries
+                        </div>
+
+                        <div class="contact-promise">
+                            <i class="bi bi-check-circle-fill"></i>
+                            Order assistance
+                        </div>
+
+                        <div class="contact-promise">
+                            <i class="bi bi-check-circle-fill"></i>
+                            General questions
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- RIGHT FORM -->
+                <div class="col-lg-7">
+
+                    <div class="contact-form-card">
+
+                        <h3>Send Us a Message</h3>
+
+                        <p>All fields marked with * are required.</p>
+
+                        <form id="contactForm">
+
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+
+                                    <label for="contactName" class="form-label">
+                                        Your Name *
+                                    </label>
+
+                                    <input type="text"
+                                        class="form-control"
+                                        id="contactName"
+                                        required
+                                        placeholder="Enter your full name">
+
+                                </div>
+
+
+                                <div class="col-md-6">
+
+                                    <label for="contactEmail" class="form-label">
+                                        Email Address *
+                                    </label>
+
+                                    <input type="email"
+                                        class="form-control"
+                                        id="contactEmail"
+                                        required
+                                        placeholder="example@email.com">
+
+                                </div>
+
+
+                                <div class="col-md-6">
+
+                                    <label for="contactPhone" class="form-label">
+                                        Phone Number
+                                    </label>
+
+                                    <input type="tel"
+                                        class="form-control"
+                                        id="contactPhone"
+                                        placeholder="+256">
+
+                                </div>
+
+
+                                <div class="col-md-6">
+
+                                    <label for="contactSubject" class="form-label">
+                                        Subject *
+                                    </label>
+
+                                    <select class="form-select"
+                                        id="contactSubject"
+                                        required>
+
+                                        <option value="">Choose a subject</option>
+                                        <option value="Product Enquiry">Product Enquiry</option>
+                                        <option value="Order Assistance">Order Assistance</option>
+                                        <option value="Delivery Question">Delivery Question</option>
+                                        <option value="General Question">General Question</option>
+                                        <option value="Other">Other</option>
+
+                                    </select>
+
+                                </div>
+
+
+                                <div class="col-12">
+
+                                    <label for="contactMessage" class="form-label">
+                                        Your Message *
+                                    </label>
+
+                                    <textarea class="form-control"
+                                        id="contactMessage"
+                                        rows="6"
+                                        required
+                                        placeholder="Write your message here..."></textarea>
+
+                                </div>
+
+
+                                <div class="col-12">
+
+                                    <button type="submit"
+                                        class="btn btn-success contact-submit-btn">
+
+                                        Send Message
+                                        <i class="bi bi-send ms-2"></i>
+
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- BOTTOM CALL TO ACTION -->
+    <section class="contact-bottom py-5">
+
+        <div class="container text-center">
+
+            <h2>Your Wellness Journey Matters.</h2>
+
+            <p>
+                Explore our products and find nutrition solutions
+                that support your lifestyle.
+            </p>
+
+            <a href="shop.html" class="btn btn-success">
+                Explore Our Products
+                <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer></footer>
+
+
+    <!-- BOOTSTRAP -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- MAIN JAVASCRIPT -->
+    <script src="../assets/js/script.js"></script>
+
+
+    <!-- CONTACT FORM GMAIL FUNCTION -->
+    <script>
+
+        document.getElementById("contactForm").addEventListener("submit", function (event) {
+
+            event.preventDefault();
+
+            const name = document.getElementById("contactName").value.trim();
+            const email = document.getElementById("contactEmail").value.trim();
+            const phone = document.getElementById("contactPhone").value.trim();
+            const subject = document.getElementById("contactSubject").value;
+            const message = document.getElementById("contactMessage").value.trim();
+
+            const emailSubject = "Website Enquiry - " + subject;
+
+            const emailBody =
+                "NEW MESSAGE FROM 2M NUTRITION WEBSITE\n\n" +
+                "Name: " + name + "\n" +
+                "Email: " + email + "\n" +
+                "Phone: " + (phone || "Not provided") + "\n" +
+                "Subject: " + subject + "\n\n" +
+                "Message:\n" + message;
+
+            const gmailUrl =
+                "https://mail.google.com/mail/?view=cm&fs=1" +
+                "&to=" + encodeURIComponent("mugandashawn1@gmail.com") +
+                "&su=" + encodeURIComponent(emailSubject) +
+                "&body=" + encodeURIComponent(emailBody);
+
+            window.open(gmailUrl, "_blank");
+
+            alert("Gmail is opening with your message. Please review it and click Send to submit your enquiry.");
+
+        });
+
+    </script>
+
+
+    <!-- WEBSITE TRANSLATION -->
+    <script src="//cdn.conveythis.com/javascript/conveythis.js?api_key=pub_2663548b866969836cf72d95d6c45199"></script>
+
 </body>
 </html>
