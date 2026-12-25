@@ -88,9 +88,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ADD PRODUCTS TO CART
-    document.querySelectorAll(".add-to-cart").forEach(button => {
-
-        button.addEventListener("click", function () {
+    document.addEventListener("click", function (event) {
+        const button = event.target.closest(".add-to-cart");
+        if (!button) return;
 
             const card = button.closest(".product-card");
 
@@ -133,8 +133,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 button.innerHTML = originalText;
                 button.disabled = false;
             }, 1200);
-
-        });
 
     });
 
