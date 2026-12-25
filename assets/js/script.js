@@ -1,6 +1,72 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
+    // Shared footer for the homepage and every page.
+    const currentPath = window.location.pathname.replace(/\\/g, "/");
+    const inCategories = currentPath.includes("/pages/categories/");
+    const inPages = currentPath.includes("/pages/");
+    const prefix = inCategories ? "../../" : (inPages ? "../" : "");
+    const categoryPrefix = inCategories ? "./" : (inPages ? "categories/" : "pages/categories/");
+    const shopLink = inCategories ? "../shop.html" : (inPages ? "shop.html" : "pages/shop.html");
+    const aboutLink = inCategories ? "../about.html" : (inPages ? "about.html" : "pages/about.html");
+    const contactLink = inCategories ? "../contact.html" : (inPages ? "contact.html" : "pages/contact.html");
+
+    const footer = document.createElement("footer");
+    footer.className = "main-footer";
+    footer.id = "contact";
+    footer.innerHTML = `
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-3">
+                    <a class="navbar-brand footer-logo" href="${prefix}index.html">
+                        <span class="logo-number">2M</span>
+                        <span class="logo-text">Nutritional <strong>Supplements</strong></span>
+                    </a>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h5>Quick Links</h5>
+                    <ul>
+                        <li><a href="${prefix}index.html">Home</a></li>
+                        <li><a href="${shopLink}">Shop</a></li>
+                        <li><a href="${aboutLink}">About</a></li>
+                        <li><a href="${contactLink}">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-4">
+                    <h5>Shop by Category</h5>
+                    <ul>
+                        <li><a href="${categoryPrefix}weight-management.html">Weight Management</a></li>
+                        <li><a href="${categoryPrefix}kids-health.html">Kids Health</a></li>
+                        <li><a href="${categoryPrefix}womens-health.html">Women's Health</a></li>
+                        <li><a href="${categoryPrefix}mens-health.html">Men's Health</a></li>
+                        <li><a href="${categoryPrefix}body-building.html">Body Building Supplements</a></li>
+                        <li><a href="${categoryPrefix}personal-care.html">Personal Care</a></li>
+                        <li><a href="${categoryPrefix}detox-wellness.html">Detox &amp; Wellness</a></li>
+                        <li><a href="${categoryPrefix}organic-beverages.html">Organic Beverages</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3">
+                    <h5>Get In Touch</h5>
+                    <p><i class="bi bi-telephone"></i> +256 779 211 787</p>
+                    <p><i class="bi bi-geo-alt"></i> Mabilizi Complex G43, Kampala</p>
+                    <p><i class="bi bi-whatsapp"></i> Chat on WhatsApp</p>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p>
+                    © 2026 2M Nutrition. All rights reserved.
+                    <span>Healthier You. A Stronger Tomorrow.</span>
+                </p>
+            </div>
+        </div>`;
+
+    document.querySelectorAll("footer").forEach(existingFooter => existingFooter.replaceWith(footer.cloneNode(true)));
+    if (!document.querySelector("footer")) {
+        document.body.appendChild(footer);
+    }
+
     // Place ConveyThis's widget inside the navigation language control.
     const languageSwitcher = document.getElementById("language-switcher");
     if (languageSwitcher) {
