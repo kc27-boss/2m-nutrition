@@ -4,6 +4,9 @@ document.addEventListener("DOMContentLoaded", function () {
     // Place ConveyThis's widget inside the navigation language control.
     const languageSwitcher = document.getElementById("language-switcher");
     if (languageSwitcher) {
+        languageSwitcher.setAttribute("role", "button");
+        languageSwitcher.setAttribute("aria-label", "Change language");
+
         const moveConveyThisWidget = () => {
             if (languageSwitcher.querySelector('[id*="conveythis"], [class*="conveythis"]')) {
                 return;

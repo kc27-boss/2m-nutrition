@@ -152,14 +152,37 @@ button {
 .language-switcher {
     display: flex;
     align-items: center;
-    gap: 9px;
-    border: 1px solid #e5e5e5;
-    border-radius: 30px;
-    padding: 9px 14px;
+    gap: 8px;
+    min-height: 42px;
+    border: 1px solid rgba(0, 105, 23, 0.18);
+    border-radius: 12px;
+    padding: 8px 12px;
     font-weight: 700;
-    font-size: 14px;
+    font-size: 13px;
+    color: var(--primary-green);
+    background: #f4f8f4;
     margin-right: 12px;
     cursor: pointer;
+    box-shadow: 0 3px 12px rgba(0, 105, 23, 0.08);
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.language-switcher:hover {
+    border-color: rgba(0, 105, 23, 0.35);
+    background: #ffffff;
+    box-shadow: 0 5px 16px rgba(0, 105, 23, 0.13);
+}
+
+.language-switcher .bi-globe {
+    font-size: 18px;
+}
+
+.language-switcher::after {
+    content: "\25BE";
+    margin-left: 1px;
+    color: #7a877a;
+    font-size: 12px;
+    line-height: 1;
 }
 
 #language-switcher [id*="conveythis"],
@@ -169,6 +192,10 @@ button {
     width: auto !important;
     min-width: 0 !important;
     max-width: none !important;
+}
+
+#language-switcher [class*="conveythis"] {
+    border-radius: 10px;
 }
 
 .header-icon {
