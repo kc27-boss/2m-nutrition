@@ -1,4 +1,18 @@
 {
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/api/auth", "destination": "/api/router/auth" },
+    { "source": "/api/verify", "destination": "/api/router/verify" },
+    { "source": "/api/logout", "destination": "/api/router/logout" },
+    { "source": "/api/dashboard-stats", "destination": "/api/router/dashboard-stats" },
+    { "source": "/api/recent-orders", "destination": "/api/router/recent-orders" },
+    { "source": "/api/categories", "destination": "/api/router/categories" },
+    { "source": "/api/db-test", "destination": "/api/router/db-test" },
+    { "source": "/api/customers", "destination": "/api/router/customers" },
+    { "source": "/api/inventory", "destination": "/api/router/inventory" },
+    { "source": "/api/orders", "destination": "/api/router/orders" },
+    { "source": "/api/products", "destination": "/api/router/products" },
+    { "source": "/api", "destination": "/api/router/index" }
+  ]
 }
