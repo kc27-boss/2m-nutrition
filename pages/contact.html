@@ -27,64 +27,82 @@
     </div>
 
     <!-- NAVIGATION -->
-    <nav class="navbar navbar-expand-lg navbar-light bg-white">
-        <div class="container">
+    <header class="main-header">
+        <nav class="navbar navbar-expand-lg">
+            <div class="container">
 
-            <a class="navbar-brand fw-bold" href="../index.html">
-                2M Nutrition
-            </a>
+                <!-- LOGO -->
+                <a class="navbar-brand" href="../index.html">
+                    <span class="logo-number">2M</span>
+                    <span class="logo-text">
+                        Nutritional
+                        <strong>Supplements</strong>
+                    </span>
+                </a>
 
-            <button class="navbar-toggler" type="button"
-                data-bs-toggle="collapse" data-bs-target="#mainNavbar">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+                <!-- MOBILE MENU BUTTON -->
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
 
-            <div class="collapse navbar-collapse" id="mainNavbar">
+                <!-- NAVIGATION LINKS -->
+                <div class="collapse navbar-collapse" id="mainNavigation">
 
-                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <ul class="navbar-nav mx-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="../index.html">Home</a>
+                        </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link" href="../index.html">Home</a>
-                    </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="shop.html" role="button"
+                                data-bs-toggle="dropdown">
+                                Shop
+                            </a>
 
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="shop.html"
-                            role="button" data-bs-toggle="dropdown">
-                            Shop
-                        </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="shop.html">All Categories</a></li>
+                                <li><a class="dropdown-item" href="shop.html">Best Sellers</a></li>
+                                <li><a class="dropdown-item" href="categories/weight-management.html">Weight Management</a></li>
+                                <li><a class="dropdown-item" href="categories/kids-health.html">Kids Health</a></li>
+                                <li><a class="dropdown-item" href="categories/womens-health.html">Women's Health</a></li>
+                                <li><a class="dropdown-item" href="categories/mens-health.html">Men's Health</a></li>
+                                <li><a class="dropdown-item" href="categories/body-building.html">Body Building Supplements</a></li>
+                                <li><a class="dropdown-item" href="categories/personal-care.html">Personal Care</a></li>
+                                <li><a class="dropdown-item" href="categories/detox-wellness.html">Detox &amp; Wellness</a></li>
+                                <li><a class="dropdown-item" href="categories/organic-beverages.html">Organic Beverages</a></li>
+                            </ul>
+                        </li>
 
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="categories/weight-management.html">Weight Management</a></li>
-                            <li><a class="dropdown-item" href="categories/kids-health.html">Kids Health</a></li>
-                            <li><a class="dropdown-item" href="categories/womens-health.html">Women's Health</a></li>
-                            <li><a class="dropdown-item" href="categories/mens-health.html">Men's Health</a></li>
-                            <li><a class="dropdown-item" href="categories/body-building.html">Body Building</a></li>
-                            <li><a class="dropdown-item" href="categories/personal-care.html">Personal Care</a></li>
-                            <li><a class="dropdown-item" href="categories/detox-wellness.html">Detox & Wellness</a></li>
-                            <li><a class="dropdown-item" href="categories/organic-beverages.html">Organic Beverages</a></li>
-                        </ul>
-                    </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="about.html">About</a>
+                        </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link" href="about.html">About</a>
-                    </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="contact.html">Contact</a>
+                        </li>
+                    </ul>
 
-                    <li class="nav-item">
-                        <a class="nav-link active" href="contact.html">Contact</a>
-                    </li>
+                    <!-- LANGUAGE SWITCHER PLACEHOLDER -->
+                    <div class="language-switcher" id="language-switcher">
+                        <i class="bi bi-globe"></i>
 
-                    <li class="nav-item">
-                        <a class="nav-link" href="cart.html">
-                            <i class="bi bi-bag"></i>
-                            Cart <span id="cart-count">0</span>
-                        </a>
-                    </li>
+                    </div>
 
-                </ul>
+                    <!-- SEARCH -->
+                    <button class="header-icon" aria-label="Search">
+                        <i class="bi bi-search"></i>
+                    </button>
 
+                    <!-- CART -->
+                    <a class="header-icon cart-icon" href="cart.html" aria-label="Shopping cart">
+                        <i class="bi bi-cart3"></i>
+                        <span class="cart-count">0</span>
+                    </a>
+
+                </div>
             </div>
-        </div>
-    </nav>
+        </nav>
+    </header>
 
 
     <!-- CONTACT HERO -->
@@ -223,13 +241,9 @@
                 </div>
 
                 <div class="contact-qr-image">
-
-                    <!-- PLACE YOUR QR CODE IMAGE IN assets/images/ -->
-                    <!-- Name it qr-code.png -->
-
-                    <img src="../assets/images/qr-code.png"
-                        alt="2M Nutrition QR Code">
-
+                    <div class="contact-qr-placeholder" role="status">
+                        QR code coming soon
+                    </div>
                 </div>
 
                 <span class="contact-qr-caption">

@@ -1,0 +1,22 @@
+{
+    "sqltools.connections": [
+        {
+            "mysqlOptions": {
+                "authProtocol": "default",
+                "enableSsl": "Disabled"
+            },
+            "ssh": "Disabled",
+            "previewLimit": 50,
+            "server": "gateway01.ap-southeast-1.prod.aws.tidbcloud.com",
+            "port": 4000,
+            "sshOptions": {
+                "port": 22
+            },
+            "driver": "TiDB",
+            "name": "2M Nutrition",
+            "database": "\t2m_nutrition",
+            "username": "4H8LVUuKSeqpsrY.root",
+            "password": "vejsYSLjZZ8p4rYB"
+        }
+    ]
+}
