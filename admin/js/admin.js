@@ -1,6 +1,20 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
+    async function readJsonResponse(response) {
+        const text = await response.text();
+
+        try {
+            return text ? JSON.parse(text) : null;
+        } catch (error) {
+            throw new Error(
+                response.status === 404
+                    ? "API route not found. Start the project with Vercel development or deploy the API routes."
+                    : "API returned a non-JSON response."
+            );
+        }
+    }
+
     // =====================================
     // ADMIN LOGIN
     // =====================================
@@ -34,10 +48,10 @@ document.addEventListener("DOMContentLoaded", function () {
                     body: JSON.stringify({ email, password })
                 });
 
-                const result = await response.json();
+                const result = await readJsonResponse(response);
 
                 if (!response.ok) {
-                    throw new Error(result.message || "Login failed.");
+                    throw new Error(result?.message || "Login failed.");
                 }
 
                 loginMessage.className = "mb-3 text-success";
@@ -80,9 +94,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 return false;
             }
 
-            const result = await response.json();
+            const result = await readJsonResponse(response);
 
-            if (!result.success || !result.admin) {
+            if (!result?.success || !result.admin) {
                 window.location.replace("index.html");
                 return false;
             }
@@ -165,10 +179,10 @@ document.addEventListener("DOMContentLoaded", function () {
                     credentials: "same-origin"
                 });
 
-                const result = await response.json();
+                const result = await readJsonResponse(response);
 
                 if (!response.ok) {
-                    throw new Error(result.message || "Logout failed.");
+                    throw new Error(result?.message || "Logout failed.");
                 }
 
                 window.location.replace("index.html");
@@ -207,10 +221,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 throw new Error("Unable to load dashboard statistics.");
             }
 
-            const result = await response.json();
+            const result = await readJsonResponse(response);
 
-            if (!result.success) {
-                throw new Error(result.message || "Statistics unavailable.");
+            if (!result?.success) {
+                throw new Error(result?.message || "Statistics unavailable.");
             }
 
             const stats = result.statistics;
@@ -262,10 +276,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 throw new Error("Unable to load recent orders.");
             }
 
-            const result = await response.json();
+            const result = await readJsonResponse(response);
 
-            if (!result.success) {
-                throw new Error(result.message || "Orders unavailable.");
+            if (!result?.success) {
+                throw new Error(result?.message || "Orders unavailable.");
             }
 
             ordersBody.replaceChildren();

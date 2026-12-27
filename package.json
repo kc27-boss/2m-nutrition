@@ -1,11 +1,13 @@
+
 {
   "name": "2m-nutrition",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vercel dev",
-    "build": "echo Build complete"
+    "dev": "node scripts/dev-server.js",
+    "build": "echo Build complete",
+    "setup-admin": "node scripts/setup-admin.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

@@ -138,6 +138,17 @@ function productCard(product) {
     const name = escapeHTML(product.name);
     const description = escapeHTML(product.description);
     const image = escapeHTML(getImagePath(product.image));
+    const slug = encodeURIComponent(String(product.slug || ""));
+    const currentPath = window.location.pathname.replace(/\\/g, "/");
+    const productPage = currentPath.includes("/pages/categories/")
+        ? "../../pages/product.html"
+        : currentPath.includes("/pages/")
+            ? "product.html"
+            : "pages/product.html";
+    const numericPrice = Number(product.price);
+    const priceLabel = Number.isFinite(numericPrice) && numericPrice > 0
+        ? "UGX " + numericPrice.toLocaleString("en-UG")
+        : "Price to be confirmed";
 
     const message = encodeURIComponent(
         `Hello 2M Nutrition, I would like to know the price and availability of ${product.name}.`
@@ -153,26 +164,26 @@ function productCard(product) {
 
                 <div class="product-image">
 
-                    <img
-                        src="${image}"
-                        alt="${name}"
-                        loading="lazy"
-                        onerror="this.style.display='none'"
-                    >
+                    <a href="${productPage}?slug=${slug}">
+                        <img
+                            src="${image}"
+                            alt="${name}"
+                            loading="lazy"
+                            onerror="this.onerror=null;this.src='https://placehold.co/400x400/f3f5f4/777777?text=Image+pending'"
+                        >
+                    </a>
 
                 </div>
 
                 <div class="product-info">
 
-                    <h3>${name}</h3>
+                    <h3><a href="${productPage}?slug=${slug}" class="text-decoration-none text-reset">${name}</a></h3>
 
                     <p class="product-description">
                         ${description}
                     </p>
 
-                    <p class="product-price">
-                        Price on request
-                    </p>
+                    <p class="product-price">${priceLabel}</p>
 
                     <div class="d-grid gap-2">
 

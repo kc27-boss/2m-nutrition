@@ -10,7 +10,30 @@ export default async function handler(req, res) {
     }
 
     try {
-        const [products] = await db.query(`
+        const slug = typeof req.query?.slug === "string"
+            ? req.query.slug.trim()
+            : "";
+
+        const [products] = slug
+            ? await db.execute(`
+            SELECT
+                p.id,
+                p.category_id,
+                p.name,
+                p.slug,
+                p.description,
+                p.price,
+                p.image,
+                p.stock_quantity,
+                p.status,
+                c.name AS category_name
+            FROM products p
+            LEFT JOIN categories c
+                ON p.category_id = c.id
+            WHERE p.status = 'active' AND p.slug = ?
+            ORDER BY p.id ASC
+        `, [slug])
+            : await db.query(`
             SELECT
                 p.id,
                 p.category_id,
