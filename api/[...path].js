@@ -1,3 +1,4 @@
+
 import auth from "../server/legacy-api/auth.js";
 import verify from "../server/legacy-api/verify.js";
 import logout from "../server/legacy-api/logout.js";
@@ -27,11 +28,25 @@ const handlers = {
 };
 
 export default function handler(req, res) {
-    const pathParts = Array.isArray(req.query?.path)
+    // First try Vercel's catch-all query parameter.
+    let pathParts = Array.isArray(req.query?.path)
         ? req.query.path
         : typeof req.query?.path === "string"
             ? [req.query.path]
             : [];
+
+    // If Vercel does not provide it, extract the route from the URL.
+    if (pathParts.length === 0) {
+        const pathname = new URL(
+            req.url,
+            `https://${req.headers.host || "localhost"}`
+        ).pathname;
+
+        pathParts = pathname
+            .replace(/^\/api\/?/i, "")
+            .split("/")
+            .filter(Boolean);
+    }
 
     const route = pathParts
         .map(part => String(part).toLowerCase())
