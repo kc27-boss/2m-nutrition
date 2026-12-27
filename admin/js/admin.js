@@ -1,6 +1,10 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
+    // Always use the correct admin URLs
+    const ADMIN_LOGIN_URL = "/admin/";
+    const ADMIN_DASHBOARD_URL = "/admin/dashboard";
+
     async function readJsonResponse(response) {
         const text = await response.text();
 
@@ -9,7 +13,7 @@ document.addEventListener("DOMContentLoaded", function () {
         } catch (error) {
             throw new Error(
                 response.status === 404
-                    ? "API route not found. Start the project with Vercel development or deploy the API routes."
+                    ? "API route not found. Check your Vercel API deployment."
                     : "API returned a non-JSON response."
             );
         }
@@ -57,7 +61,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 loginMessage.className = "mb-3 text-success";
                 loginMessage.textContent = "Login successful! Redirecting...";
 
-                window.location.href = "dashboard.html";
+                window.location.replace(ADMIN_DASHBOARD_URL);
 
             } catch (error) {
 
@@ -74,7 +78,6 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
     }
 
-
     // =====================================
     // VERIFY ADMIN SESSION
     // =====================================
@@ -90,14 +93,14 @@ document.addEventListener("DOMContentLoaded", function () {
             });
 
             if (!response.ok) {
-                window.location.replace("index.html");
+                window.location.replace(ADMIN_LOGIN_URL);
                 return false;
             }
 
             const result = await readJsonResponse(response);
 
             if (!result?.success || !result.admin) {
-                window.location.replace("index.html");
+                window.location.replace(ADMIN_LOGIN_URL);
                 return false;
             }
 
@@ -118,14 +121,13 @@ document.addEventListener("DOMContentLoaded", function () {
         } catch (error) {
 
             console.error("Session verification failed:", error);
-            window.location.replace("index.html");
+            window.location.replace(ADMIN_LOGIN_URL);
 
             return false;
 
         }
 
     }
-
 
     // =====================================
     // FORMAT ADMIN ROLE
@@ -143,7 +145,6 @@ document.addEventListener("DOMContentLoaded", function () {
             .join(" ");
 
     }
-
 
     // =====================================
     // ADMIN LOGOUT
@@ -185,7 +186,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     throw new Error(result?.message || "Logout failed.");
                 }
 
-                window.location.replace("index.html");
+                window.location.replace(ADMIN_LOGIN_URL);
 
             } catch (error) {
 
@@ -201,7 +202,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
     }
-
 
     // =====================================
     // LOAD DASHBOARD STATISTICS
@@ -250,7 +250,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
     }
-
 
     // =====================================
     // LOAD RECENT ORDERS
@@ -353,7 +352,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-
     // =====================================
     // CREATE STATUS BADGES
     // =====================================
@@ -383,7 +381,6 @@ document.addEventListener("DOMContentLoaded", function () {
         return badge;
 
     }
-
 
     // =====================================
     // START ADMIN DASHBOARD
