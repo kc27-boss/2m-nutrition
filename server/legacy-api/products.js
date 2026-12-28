@@ -127,7 +127,7 @@ export default async function handler(req, res) {
                 !Number.isInteger(categoryId) ||
                 categoryId <= 0 ||
                 !productName ||
-                productName.length > 255 ||
+                productName.length > 200 ||
                 !Number.isFinite(productPrice) ||
                 productPrice < 0 ||
                 !Number.isInteger(stock) ||
@@ -151,13 +151,19 @@ export default async function handler(req, res) {
                 });
             }
 
-            // CREATE A URL-FRIENDLY SLUG
             let slug = productName
                 .toLowerCase()
                 .normalize("NFD")
                 .replace(/[\u0300-\u036f]/g, "")
                 .replace(/[^a-z0-9]+/g, "-")
                 .replace(/^-|-$/g, "");
+
+            if (!slug) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Product name must contain letters or numbers."
+                });
+            }
 
             const [existing] = await pool.execute(
                 "SELECT id FROM products WHERE slug = ? LIMIT 1",
@@ -176,9 +182,9 @@ export default async function handler(req, res) {
                 ? String(image).trim()
                 : "";
 
-            const productStatus = status === "inactive"
-                ? "inactive"
-                : "active";
+            const productStatus = ["active", "pending", "inactive"].includes(status)
+                ? status
+                : "inactive";
 
             const [result] = await pool.execute(
                 `INSERT INTO products
@@ -225,17 +231,26 @@ export default async function handler(req, res) {
     if (req.method === "PUT") {
         try {
             const id = Number(req.body?.id);
+
             if (!Number.isInteger(id) || id <= 0) {
-                return res.status(400).json({ success: false, message: "Valid product id is required." });
+                return res.status(400).json({
+                    success: false,
+                    message: "Valid product id is required."
+                });
             }
 
             const fields = req.body || {};
+
             const [existing] = await pool.execute(
                 "SELECT id FROM products WHERE id = ? LIMIT 1",
                 [id]
             );
+
             if (!existing.length) {
-                return res.status(404).json({ success: false, message: "Product not found." });
+                return res.status(404).json({
+                    success: false,
+                    message: "Product not found."
+                });
             }
 
             const categoryId = Number(fields.category_id);
@@ -243,33 +258,63 @@ export default async function handler(req, res) {
             const stock = Number(fields.stock_quantity);
             const name = String(fields.name || "").trim();
 
-            if (!Number.isInteger(categoryId) || categoryId <= 0 ||
-                !name || !Number.isFinite(productPrice) || productPrice < 0 ||
-                !Number.isInteger(stock) || stock < 0) {
-                return res.status(400).json({ success: false, message: "Please check the product details." });
+            if (
+                !Number.isInteger(categoryId) ||
+                categoryId <= 0 ||
+                !name ||
+                name.length > 200 ||
+                !Number.isFinite(productPrice) ||
+                productPrice < 0 ||
+                !Number.isInteger(stock) ||
+                stock < 0
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please check the product details."
+                });
             }
 
             const [categories] = await pool.execute(
                 "SELECT id FROM categories WHERE id = ? LIMIT 1",
                 [categoryId]
             );
+
             if (!categories.length) {
-                return res.status(400).json({ success: false, message: "Selected category does not exist." });
+                return res.status(400).json({
+                    success: false,
+                    message: "Selected category does not exist."
+                });
             }
 
-            let slug = name.toLowerCase().normalize("NFD")
+            let slug = name
+                .toLowerCase()
+                .normalize("NFD")
                 .replace(/[\u0300-\u036f]/g, "")
                 .replace(/[^a-z0-9]+/g, "-")
                 .replace(/^-|-$/g, "");
+
             const [slugConflict] = await pool.execute(
-                "SELECT id FROM products WHERE slug = ? AND id <> ? LIMIT 1",
+                `SELECT id FROM products
+                 WHERE slug = ? AND id <> ?
+                 LIMIT 1`,
                 [slug, id]
             );
-            if (slugConflict.length) slug += "-" + id;
+
+            if (slugConflict.length) {
+                slug += "-" + id;
+            }
 
             await pool.execute(
                 `UPDATE products
-                 SET category_id = ?, name = ?, slug = ?, description = ?, price = ?, image = ?, stock_quantity = ?, status = ?
+                 SET
+                    category_id = ?,
+                    name = ?,
+                    slug = ?,
+                    description = ?,
+                    price = ?,
+                    image = ?,
+                    stock_quantity = ?,
+                    status = ?
                  WHERE id = ?`,
                 [
                     categoryId,
@@ -279,31 +324,136 @@ export default async function handler(req, res) {
                     productPrice,
                     String(fields.image || "").trim(),
                     stock,
-                    fields.status === "inactive" ? "inactive" : "active",
+                    ["active", "pending", "inactive"].includes(fields.status)
+                        ? fields.status
+                        : "inactive",
                     id
                 ]
             );
 
-            return res.status(200).json({ success: true, message: "Product updated successfully." });
+            return res.status(200).json({
+                success: true,
+                message: "Product updated successfully."
+            });
+
         } catch (error) {
             console.error("Update product error:", error.message);
-            return res.status(500).json({ success: false, message: "Unable to update product." });
+
+            return res.status(500).json({
+                success: false,
+                message: "Unable to update product."
+            });
         }
     }
 
-    // DELETE PRODUCT
+    // DELETE ONE OR MULTIPLE PRODUCTS
     if (req.method === "DELETE") {
+        let connection;
+
         try {
-            const id = Number(req.body?.id || req.query?.id);
-            if (!Number.isInteger(id) || id <= 0) {
-                return res.status(400).json({ success: false, message: "Valid product id is required." });
+            const requestedIds = Array.isArray(req.body?.ids)
+                ? req.body.ids
+                : [req.body?.id];
+
+            const ids = [...new Set(requestedIds.map(Number))];
+
+            if (
+                !ids.length ||
+                ids.length > 100 ||
+                ids.some(id => !Number.isSafeInteger(id) || id <= 0)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Select between 1 and 100 valid products."
+                });
             }
 
-            await pool.execute("DELETE FROM products WHERE id = ?", [id]);
-            return res.status(200).json({ success: true, message: "Product deleted successfully." });
+            connection = await pool.getConnection();
+
+            await connection.beginTransaction();
+
+            const placeholders = ids.map(() => "?").join(",");
+
+            const [foundProducts] = await connection.execute(
+                `SELECT id
+                 FROM products
+                 WHERE id IN (${placeholders})
+                 FOR UPDATE`,
+                ids
+            );
+
+            const foundIds = foundProducts.map(
+                product => Number(product.id)
+            );
+
+            const notFoundIds = ids.filter(
+                id => !foundIds.includes(id)
+            );
+
+            let protectedIds = [];
+            let deletedIds = [];
+
+            if (foundIds.length) {
+                const foundPlaceholders = foundIds
+                    .map(() => "?")
+                    .join(",");
+
+                const [orderedProducts] = await connection.execute(
+                    `SELECT DISTINCT product_id
+                     FROM order_items
+                     WHERE product_id IN (${foundPlaceholders})`,
+                    foundIds
+                );
+
+                protectedIds = orderedProducts.map(
+                    product => Number(product.product_id)
+                );
+
+                const safeIds = foundIds.filter(
+                    id => !protectedIds.includes(id)
+                );
+
+                if (safeIds.length) {
+                    const safePlaceholders = safeIds
+                        .map(() => "?")
+                        .join(",");
+
+                    await connection.execute(
+                        `DELETE FROM products
+                         WHERE id IN (${safePlaceholders})`,
+                        safeIds
+                    );
+
+                    deletedIds = safeIds;
+                }
+            }
+
+            await connection.commit();
+
+            return res.status(200).json({
+                success: true,
+                message: "Product deletion completed.",
+                deletedIds,
+                protectedIds,
+                notFoundIds
+            });
+
         } catch (error) {
-            console.error("Delete product error:", error.message);
-            return res.status(500).json({ success: false, message: "Unable to delete product." });
+            if (connection) {
+                await connection.rollback();
+            }
+
+            console.error("Delete products error:", error.message);
+
+            return res.status(500).json({
+                success: false,
+                message: "Unable to delete selected products."
+            });
+
+        } finally {
+            if (connection) {
+                connection.release();
+            }
         }
     }
 

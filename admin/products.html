@@ -75,6 +75,21 @@
             color: #6c757d;
         }
 
+        .select-column {
+            width: 45px;
+            text-align: center;
+        }
+
+        .product-checkbox {
+            width: 17px;
+            height: 17px;
+            cursor: pointer;
+        }
+
+        #bulkDeleteButton {
+            display: none;
+        }
+
         @media(max-width: 768px) {
             .products-container {
                 padding: 15px;
@@ -133,16 +148,31 @@
 
             <h5 class="fw-bold mb-0">Product Catalogue</h5>
 
-            <button
-                type="button"
-                class="btn btn-primary"
-                data-bs-toggle="modal"
-                data-bs-target="#addProductModal"
-            >
-                <i class="bi bi-plus-lg"></i> Add Product
-            </button>
+            <div class="d-flex gap-2 flex-wrap">
+
+                <button
+                    type="button"
+                    class="btn btn-danger"
+                    id="bulkDeleteButton"
+                >
+                    <i class="bi bi-trash"></i>
+                    Delete Selected (<span id="selectedCount">0</span>)
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    data-bs-toggle="modal"
+                    data-bs-target="#addProductModal"
+                >
+                    <i class="bi bi-plus-lg"></i> Add Product
+                </button>
+
+            </div>
 
         </div>
+
+        <div id="bulkDeleteMessage" class="alert d-none" role="alert"></div>
 
         <div class="row g-2 mb-3">
 
@@ -182,6 +212,15 @@
 
                 <thead>
                     <tr>
+                        <th class="select-column">
+                            <input
+                                type="checkbox"
+                                id="selectAllProducts"
+                                class="form-check-input product-checkbox"
+                                title="Select all visible products"
+                                aria-label="Select all visible products"
+                            >
+                        </th>
                         <th>Product</th>
                         <th>Category</th>
                         <th>Price</th>
@@ -206,6 +245,10 @@
 
             <small class="text-muted" id="resultsCount">
                 Showing 0 products
+            </small>
+
+            <small class="text-primary fw-semibold" id="selectionSummary">
+                0 products selected
             </small>
 
         </div>
@@ -251,7 +294,7 @@
                                 class="form-control"
                                 id="productName"
                                 name="name"
-                                maxlength="255"
+                                maxlength="200"
                                 placeholder="e.g. Premium Whey Protein"
                                 required
                             >
@@ -375,6 +418,67 @@
                 </div>
 
             </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- BULK DELETE CONFIRMATION -->
+<div class="modal fade" id="bulkDeleteModal" tabindex="-1" aria-labelledby="bulkDeleteModalLabel" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 shadow">
+
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="bulkDeleteModalLabel">
+                    Confirm Product Deletion
+                </h5>
+
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <div class="text-center mb-3">
+                    <i class="bi bi-exclamation-triangle text-danger fs-1"></i>
+                </div>
+
+                <p class="text-center mb-2">
+                    Are you sure you want to delete
+                    <strong id="deleteProductCount">0 products</strong>?
+                </p>
+
+                <p class="text-muted small text-center mb-0">
+                    Products connected to existing orders will be protected and will not be deleted.
+                </p>
+
+                <div id="deleteResultMessage" class="alert d-none mt-3"></div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    data-bs-dismiss="modal"
+                    id="cancelBulkDeleteButton"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-danger"
+                    id="confirmBulkDeleteButton"
+                >
+                    <i class="bi bi-trash"></i> Yes, Delete Selected
+                </button>
+
+            </div>
 
         </div>
 
