@@ -1,4 +1,4 @@
-
+﻿
 document.addEventListener("DOMContentLoaded", () => {
     const tableBody = document.getElementById("archivedOrdersTableBody");
     const message = document.getElementById("archivedOrdersMessage");
@@ -25,11 +25,11 @@ document.addEventListener("DOMContentLoaded", () => {
         })[character]);
 
     const formatDate = value => {
-        if (!value) return "—";
+        if (!value) return "â€”";
 
         const date = new Date(value);
 
-        if (Number.isNaN(date.getTime())) return "—";
+        if (Number.isNaN(date.getTime())) return "â€”";
 
         return date.toLocaleString("en-UG", {
             year: "numeric",
@@ -140,7 +140,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     <td>${escapeHTML(customerName || "Unknown Customer")}</td>
 
-                    <td>${escapeHTML(order.phone || "—")}</td>
+                    <td>${escapeHTML(order.phone || "â€”")}</td>
 
                     <td>${currency(order.total)}</td>
 
@@ -166,6 +166,12 @@ document.addEventListener("DOMContentLoaded", () => {
                                 class="btn btn-sm btn-success restore-archived-order"
                                 data-order-id="${Number(order.id)}">
                                 <i class="bi bi-arrow-counterclockwise"></i> Restore
+                            </button>
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline-danger delete-archived-order"
+                                data-order-id="${Number(order.id)}">
+                                <i class="bi bi-trash"></i> Delete Permanently
                             </button>
                         </div>
                     </td>
@@ -197,15 +203,15 @@ document.addEventListener("DOMContentLoaded", () => {
                     <p class="mb-1"><strong>Archived:</strong> ${formatDate(order.archived_at)}</p>
                     <p class="mb-1"><strong>Status:</strong> ${escapeHTML(order.order_status || "Unknown")}</p>
                     <p class="mb-1"><strong>Payment:</strong> ${escapeHTML(order.payment_status || "Unknown")}</p>
-                    <p class="mb-1"><strong>Method:</strong> ${escapeHTML(order.payment_method || "—")}</p>
+                    <p class="mb-1"><strong>Method:</strong> ${escapeHTML(order.payment_method || "â€”")}</p>
                 </div>
 
                 <div class="col-md-6">
                     <h6>Customer Information</h6>
                     <p class="mb-1"><strong>Name:</strong> ${escapeHTML(customerName || "Unknown Customer")}</p>
-                    <p class="mb-1"><strong>Email:</strong> ${escapeHTML(order.email || "—")}</p>
-                    <p class="mb-1"><strong>Phone:</strong> ${escapeHTML(order.phone || "—")}</p>
-                    <p class="mb-1"><strong>Address:</strong> ${escapeHTML(order.delivery_address || "—")}</p>
+                    <p class="mb-1"><strong>Email:</strong> ${escapeHTML(order.email || "â€”")}</p>
+                    <p class="mb-1"><strong>Phone:</strong> ${escapeHTML(order.phone || "â€”")}</p>
+                    <p class="mb-1"><strong>Address:</strong> ${escapeHTML(order.delivery_address || "â€”")}</p>
                 </div>
             </div>
 
@@ -316,9 +322,82 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+
+    async function deleteArchivedOrder(orderId, button) {
+        const order = archivedOrders.find(
+            item => Number(item.id) === Number(orderId)
+        );
+
+        if (!order) return;
+
+        const orderName = order.order_number || `#${order.id}`;
+
+        const confirmed = window.confirm(
+            `PERMANENTLY DELETE ORDER ${orderName}?\n\n` +
+            `This will delete the order, its payment records, and its order items.\n\n` +
+            `This action CANNOT be undone.`
+        );
+
+        if (!confirmed) return;
+
+        if (button) {
+            button.disabled = true;
+            button.innerHTML =
+                '<span class="spinner-border spinner-border-sm"></span> Deleting...';
+        }
+
+        try {
+            const response = await fetch("/api/admin-orders", {
+                method: "DELETE",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ id: orderId })
+            });
+
+            if (response.status === 401 || response.status === 403) {
+                window.location.href = "index.html";
+                return;
+            }
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || "Unable to permanently delete order."
+                );
+            }
+
+            showMessage(
+                `Order ${orderName} was permanently deleted.`,
+                "success"
+            );
+
+            await loadArchivedOrders();
+
+        } catch (error) {
+            console.error("Delete archived order error:", error);
+            showMessage(error.message, "danger");
+
+            if (button) {
+                button.disabled = false;
+                button.innerHTML =
+                    '<i class="bi bi-trash"></i> Delete Permanently';
+            }
+        }
+    }
     tableBody?.addEventListener("click", event => {
         const viewButton = event.target.closest(".view-archived-order");
         const restoreButton = event.target.closest(".restore-archived-order");
+        const deleteButton = event.target.closest(".delete-archived-order");
+
+        if (deleteButton) {
+            deleteArchivedOrder(
+                Number(deleteButton.dataset.orderId),
+                deleteButton
+            );
+        }
 
         if (viewButton) {
             viewArchivedOrder(Number(viewButton.dataset.orderId));

@@ -1,4 +1,4 @@
-
+﻿
 import pool from "./db.js";
 import jwt from "jsonwebtoken";
 
@@ -146,6 +146,77 @@ export default async function handler(req, res) {
             });
         }
 
+        // DELETE: Permanently delete an archived order and its dependent records.
+        if (req.method === "DELETE") {
+            const body = getRequestBody(req);
+            const orderId = Number(body.id);
+
+            if (!Number.isInteger(orderId) || orderId < 1) {
+                return res.status(400).json({
+                    success: false,
+                    message: "A valid order ID is required."
+                });
+            }
+
+            const connection = await pool.getConnection();
+
+            try {
+                await connection.beginTransaction();
+
+                const [existingOrders] = await connection.execute(
+                    `SELECT id FROM orders
+                     WHERE id = ? AND archived_at IS NOT NULL
+                     LIMIT 1`,
+                    [orderId]
+                );
+
+                if (existingOrders.length === 0) {
+                    await connection.rollback();
+
+                    return res.status(404).json({
+                        success: false,
+                        message: "Archived order not found."
+                    });
+                }
+
+                // Delete payment records first.
+                await connection.execute(
+                    "DELETE FROM payments WHERE order_id = ?",
+                    [orderId]
+                );
+
+                // Delete order items.
+                await connection.execute(
+                    "DELETE FROM order_items WHERE order_id = ?",
+                    [orderId]
+                );
+
+                // Delete the archived order itself.
+                const [result] = await connection.execute(
+                    `DELETE FROM orders
+                     WHERE id = ? AND archived_at IS NOT NULL`,
+                    [orderId]
+                );
+
+                if (result.affectedRows !== 1) {
+                    throw new Error("The archived order could not be deleted.");
+                }
+
+                await connection.commit();
+
+                return res.status(200).json({
+                    success: true,
+                    message: "Archived order permanently deleted."
+                });
+
+            } catch (error) {
+                await connection.rollback();
+                throw error;
+
+            } finally {
+                connection.release();
+            }
+        }
         // PATCH: Update an active order's status.
         if (req.method === "PATCH") {
             const body = getRequestBody(req);
@@ -255,7 +326,7 @@ export default async function handler(req, res) {
             });
         }
 
-        res.setHeader("Allow", "GET, PATCH, POST, PUT");
+        res.setHeader("Allow", "GET, PATCH, POST, PUT, DELETE");
 
         return res.status(405).json({
             success: false,
