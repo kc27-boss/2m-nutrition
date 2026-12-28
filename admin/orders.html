@@ -32,6 +32,7 @@
                 <a href="products.html"><i class="bi bi-box-seam"></i> Products</a>
                 <a href="categories.html"><i class="bi bi-tags"></i> Categories</a>
                 <a href="orders.html" class="active"><i class="bi bi-cart3"></i> Orders</a>
+                <a href="archived-orders.html"><i class="bi bi-archive"></i> Archived Orders</a>
                 <a href="customers.html"><i class="bi bi-people"></i> Customers</a>
                 <a href="inventory.html"><i class="bi bi-boxes"></i> Inventory</a>
 
@@ -88,9 +89,15 @@
                         <p>All orders placed through your 2M Nutrition website.</p>
                     </div>
 
-                    <button class="btn btn-outline-success" id="refreshOrders">
-                        <i class="bi bi-arrow-clockwise"></i> Refresh
-                    </button>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a href="archived-orders.html" class="btn btn-outline-secondary">
+                            <i class="bi bi-archive"></i> Archived Orders
+                        </a>
+
+                        <button class="btn btn-outline-success" id="refreshOrders">
+                            <i class="bi bi-arrow-clockwise"></i> Refresh
+                        </button>
+                    </div>
                 </div>
 
                 <!-- ORDER STATISTICS -->
@@ -104,7 +111,7 @@
                             </div>
                             <p>Total Orders</p>
                             <h3 id="ordersCount">0</h3>
-                            <small>All received orders</small>
+                            <small>All active orders</small>
                         </div>
                     </div>
 
@@ -199,18 +206,16 @@
                                     <th>Payment</th>
                                     <th>Status</th>
                                     <th>Date</th>
-                                    <th>Details</th>
+                                    <th>Actions</th>
                                 </tr>
                             </thead>
 
                             <tbody id="ordersTableBody">
-
                                 <tr>
                                     <td colspan="8" class="text-center py-5">
                                         Loading customer orders...
                                     </td>
                                 </tr>
-
                             </tbody>
 
                         </table>

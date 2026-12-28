@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customers | 2M Nutrition</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body class="dashboard-page">
+
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+
+            <div class="sidebar-brand">
+                <h3>2M <span>Nutrition</span></h3>
+                <small>Administration Portal</small>
+            </div>
+
+            <div class="sidebar-menu">
+
+                <p class="menu-heading">MAIN MENU</p>
+
+                <a href="dashboard.html"><i class="bi bi-grid"></i> Dashboard</a>
+                <a href="products.html"><i class="bi bi-box-seam"></i> Products</a>
+                <a href="categories.html"><i class="bi bi-tags"></i> Categories</a>
+                <a href="orders.html"><i class="bi bi-cart3"></i> Orders</a>
+                <a href="customers.html" class="active"><i class="bi bi-people"></i> Customers</a>
+                <a href="inventory.html"><i class="bi bi-boxes"></i> Inventory</a>
+
+                <p class="menu-heading mt-4">MANAGEMENT</p>
+
+                <a href="reports.html"><i class="bi bi-bar-chart"></i> Sales & Reports</a>
+                <a href="translations.html"><i class="bi bi-translate"></i> Translations</a>
+                <a href="settings.html"><i class="bi bi-gear"></i> Website Settings</a>
+                <a href="users.html"><i class="bi bi-shield-lock"></i> Admin Users</a>
+
+            </div>
+
+            <div class="sidebar-bottom">
+                <small>2M Nutrition Admin</small>
+                <p>Version 1.0.0</p>
+            </div>
+
+        </aside>
+
+        <main class="admin-main">
+
+            <header class="admin-topbar">
+
+                <div>
+                    <h5>Customer Management</h5>
+                    <small>View and manage your registered customers.</small>
+                </div>
+
+                <div class="admin-profile">
+
+                    <div class="admin-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+
+                    <div>
+                        <strong id="adminName">Administrator</strong>
+                        <small id="adminRole">Administrator</small>
+                    </div>
+
+                    <button type="button" id="logoutButton" class="logout-btn">
+                        <i class="bi bi-box-arrow-right"></i>
+                        Logout
+                    </button>
+
+                </div>
+
+            </header>
+
+            <section class="dashboard-content">
+
+                <div class="welcome-section">
+                    <div>
+                        <h2>Customers</h2>
+                        <p>View your customers, their contact information and purchase history.</p>
+                    </div>
+
+                    <button class="btn btn-outline-success" id="refreshCustomers">
+                        <i class="bi bi-arrow-clockwise"></i> Refresh
+                    </button>
+                </div>
+
+                <!-- CUSTOMER STATISTICS -->
+
+                <div class="row g-4 mb-4">
+
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="stat-icon blue">
+                                <i class="bi bi-people"></i>
+                            </div>
+                            <p>Total Customers</p>
+                            <h3 id="totalCustomers">0</h3>
+                            <small>All registered customers</small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="stat-icon orange">
+                                <i class="bi bi-person-plus"></i>
+                            </div>
+                            <p>New Customers</p>
+                            <h3 id="newCustomers">0</h3>
+                            <small>Registered in the last 30 days</small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="stat-icon green">
+                                <i class="bi bi-cart-check"></i>
+                            </div>
+                            <p>Customers With Orders</p>
+                            <h3 id="customersWithOrders">0</h3>
+                            <small>Customers who have purchased</small>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- CUSTOMER SEARCH -->
+
+                <div class="dashboard-panel mb-4">
+
+                    <div class="p-3">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-9">
+                                <input
+                                    type="search"
+                                    id="customerSearch"
+                                    class="form-control"
+                                    placeholder="Search customer name, email or phone..."
+                                >
+                            </div>
+
+                            <div class="col-md-3">
+                                <button class="btn btn-outline-secondary w-100" id="clearCustomerSearch">
+                                    <i class="bi bi-x-circle"></i> Clear Search
+                                </button>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- CUSTOMERS TABLE -->
+
+                <div class="dashboard-panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h5>All Customers</h5>
+                            <p>Customer information and purchase activity</p>
+                        </div>
+                    </div>
+
+                    <div id="customersMessage" class="px-3"></div>
+
+                    <div class="table-responsive">
+
+                        <table class="table align-middle">
+
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Contact</th>
+                                    <th>Location</th>
+                                    <th>Orders</th>
+                                    <th>Total Spent</th>
+                                    <th>Registered</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="customersTableBody">
+
+                                <tr>
+                                    <td colspan="7" class="text-center py-5">
+                                        Loading customers...
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- CUSTOMER PROFILE MODAL -->
+
+    <div class="modal fade" id="customerDetailsModal" tabindex="-1" aria-hidden="true">
+
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-person-circle me-2"></i>
+                        Customer Profile
+                    </h5>
+
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body" id="customerDetailsBody">
+                    Loading customer details...
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        Close
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/customers.js"></script>
+
+</body>
+</html>

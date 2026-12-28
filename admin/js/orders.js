@@ -41,7 +41,11 @@ function statusBadge(status) {
         processing: "primary",
         shipped: "secondary",
         delivered: "success",
-        cancelled: "danger"
+        cancelled: "danger",
+        paid: "success",
+        successful: "success",
+        failed: "danger",
+        refunded: "secondary"
     };
 
     const safeStatus = String(status || "pending").toLowerCase();
@@ -193,14 +197,23 @@ function renderOrders() {
                 </td>
 
                 <td>
-                    <button
-                        type="button"
-                        class="btn btn-sm btn-outline-success"
-                        data-order-id="${Number(order.id)}"
-                        onclick="viewOrder(${Number(order.id)})"
-                    >
-                        View
-                    </button>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-outline-success"
+                            onclick="viewOrder(${Number(order.id)})"
+                        >
+                            View
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            onclick="archiveOrder(${Number(order.id)})"
+                        >
+                            Archive
+                        </button>
+                    </div>
                 </td>
             </tr>
         `;
@@ -376,6 +389,48 @@ async function updateOrderStatus(orderId) {
 
     } catch (error) {
         console.error("Order update error:", error);
+        alert(error.message);
+    }
+}
+
+async function archiveOrder(orderId) {
+    const order = allOrders.find(item => Number(item.id) === Number(orderId));
+
+    if (!order) return;
+
+    if (!confirm(
+        `Archive order ${order.order_number}?\n\nIt will disappear from active orders but can be restored from Archived Orders.`
+    )) {
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/admin-orders", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ id: orderId })
+        });
+
+        const data = await response.json();
+
+        if (response.status === 401) {
+            window.location.href = "index.html";
+            return;
+        }
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Could not archive this order.");
+        }
+
+        showMessage("Order archived successfully.", "success");
+
+        await loadOrders();
+
+    } catch (error) {
+        console.error("Order archive error:", error);
         alert(error.message);
     }
 }

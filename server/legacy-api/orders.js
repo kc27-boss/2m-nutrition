@@ -40,6 +40,12 @@ async function verifyAdmin(req) {
     return admins.length > 0 && admins[0].status === "active";
 }
 
+function getRequestBody(req) {
+    return typeof req.body === "string"
+        ? JSON.parse(req.body)
+        : req.body || {};
+}
+
 export default async function handler(req, res) {
     res.setHeader("Cache-Control", "no-store");
 
@@ -53,9 +59,13 @@ export default async function handler(req, res) {
             });
         }
 
-        // GET: Retrieve all orders and their items.
+        // GET: Retrieve active or archived orders.
         if (req.method === "GET") {
-            const [orders] = await pool.query(`
+            const showArchived =
+                req.query?.archived === "true" ||
+                req.query?.archived === "1";
+
+            const [orders] = await pool.execute(`
                 SELECT
                     o.id,
                     o.order_number,
@@ -69,6 +79,8 @@ export default async function handler(req, res) {
                     o.delivery_address,
                     o.order_notes,
                     o.created_at,
+                    o.updated_at,
+                    o.archived_at,
                     c.first_name,
                     c.last_name,
                     c.email,
@@ -77,6 +89,11 @@ export default async function handler(req, res) {
                     c.country
                 FROM orders o
                 LEFT JOIN customers c ON c.id = o.customer_id
+                WHERE ${
+                    showArchived
+                        ? "o.archived_at IS NOT NULL"
+                        : "o.archived_at IS NULL"
+                }
                 ORDER BY o.created_at DESC
             `);
 
@@ -129,11 +146,9 @@ export default async function handler(req, res) {
             });
         }
 
-        // PATCH: Update an order's status.
+        // PATCH: Update an active order's status.
         if (req.method === "PATCH") {
-            const body = typeof req.body === "string"
-                ? JSON.parse(req.body)
-                : req.body || {};
+            const body = getRequestBody(req);
 
             const orderId = Number(body.id);
             const orderStatus = String(body.order_status || "")
@@ -154,14 +169,16 @@ export default async function handler(req, res) {
             }
 
             const [result] = await pool.execute(
-                "UPDATE orders SET order_status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                `UPDATE orders
+                 SET order_status = ?, updated_at = CURRENT_TIMESTAMP
+                 WHERE id = ? AND archived_at IS NULL`,
                 [orderStatus, orderId]
             );
 
             if (result.affectedRows === 0) {
                 return res.status(404).json({
                     success: false,
-                    message: "Order not found."
+                    message: "Active order not found."
                 });
             }
 
@@ -172,7 +189,73 @@ export default async function handler(req, res) {
             });
         }
 
-        res.setHeader("Allow", "GET, PATCH");
+        // POST: Archive an order.
+        if (req.method === "POST") {
+            const body = getRequestBody(req);
+            const orderId = Number(body.id);
+
+            if (!Number.isInteger(orderId) || orderId < 1) {
+                return res.status(400).json({
+                    success: false,
+                    message: "A valid order ID is required."
+                });
+            }
+
+            const [result] = await pool.execute(
+                `UPDATE orders
+                 SET archived_at = CURRENT_TIMESTAMP,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = ? AND archived_at IS NULL`,
+                [orderId]
+            );
+
+            if (result.affectedRows === 0) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Active order not found or already archived."
+                });
+            }
+
+            return res.status(200).json({
+                success: true,
+                message: "Order archived successfully."
+            });
+        }
+
+        // PUT: Restore an archived order.
+        if (req.method === "PUT") {
+            const body = getRequestBody(req);
+            const orderId = Number(body.id);
+
+            if (!Number.isInteger(orderId) || orderId < 1) {
+                return res.status(400).json({
+                    success: false,
+                    message: "A valid order ID is required."
+                });
+            }
+
+            const [result] = await pool.execute(
+                `UPDATE orders
+                 SET archived_at = NULL,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = ? AND archived_at IS NOT NULL`,
+                [orderId]
+            );
+
+            if (result.affectedRows === 0) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Archived order not found or already restored."
+                });
+            }
+
+            return res.status(200).json({
+                success: true,
+                message: "Order restored successfully."
+            });
+        }
+
+        res.setHeader("Allow", "GET, PATCH, POST, PUT");
 
         return res.status(405).json({
             success: false,

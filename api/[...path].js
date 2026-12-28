@@ -28,14 +28,12 @@ const handlers = {
 };
 
 export default function handler(req, res) {
-    // First try Vercel's catch-all query parameter.
     let pathParts = Array.isArray(req.query?.path)
         ? req.query.path
         : typeof req.query?.path === "string"
             ? [req.query.path]
             : [];
 
-    // If Vercel does not provide it, extract the route from the URL.
     if (pathParts.length === 0) {
         const pathname = new URL(
             req.url,
@@ -50,7 +48,9 @@ export default function handler(req, res) {
 
     const route = pathParts
         .map(part => String(part).toLowerCase())
-        .find(part => Object.prototype.hasOwnProperty.call(handlers, part));
+        .find(part =>
+            Object.prototype.hasOwnProperty.call(handlers, part)
+        );
 
     if (!route) {
         return res.status(404).json({
