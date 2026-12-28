@@ -63,7 +63,7 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
 
         try {
-            const response = await fetch("/api/orders?archived=true", {
+            const response = await fetch("/api/admin-orders?archived=true", {
                 credentials: "same-origin",
                 cache: "no-store"
             });
@@ -278,7 +278,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         try {
-            const response = await fetch("/api/orders", {
+            const response = await fetch("/api/admin-orders", {
                 method: "PUT",
                 credentials: "same-origin",
                 headers: {
