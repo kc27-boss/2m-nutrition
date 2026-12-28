@@ -95,7 +95,6 @@ function addToCart(productId) {
     saveCart(cart);
 
     alert(product.name + " added to your cart!");
-
 }
 
 
@@ -139,16 +138,20 @@ function productCard(product) {
     const description = escapeHTML(product.description);
     const image = escapeHTML(getImagePath(product.image));
     const slug = encodeURIComponent(String(product.slug || ""));
+
     const currentPath = window.location.pathname.replace(/\\/g, "/");
+
     const productPage = currentPath.includes("/pages/categories/")
         ? "../../pages/product.html"
         : currentPath.includes("/pages/")
             ? "product.html"
             : "pages/product.html";
+
     const numericPrice = Number(product.price);
+
     const priceLabel = Number.isFinite(numericPrice) && numericPrice > 0
         ? "UGX " + numericPrice.toLocaleString("en-UG")
-        : "Price to be confirmed";
+        : "";
 
     const message = encodeURIComponent(
         `Hello 2M Nutrition, I would like to know the price and availability of ${product.name}.`
@@ -177,7 +180,11 @@ function productCard(product) {
 
                 <div class="product-info">
 
-                    <h3><a href="${productPage}?slug=${slug}" class="text-decoration-none text-reset">${name}</a></h3>
+                    <h3>
+                        <a href="${productPage}?slug=${slug}" class="text-decoration-none text-reset">
+                            ${name}
+                        </a>
+                    </h3>
 
                     <p class="product-description">
                         ${description}
@@ -203,7 +210,7 @@ function productCard(product) {
                             rel="noopener noreferrer"
                         >
                             <i class="bi bi-whatsapp"></i>
-                            Ask for Price
+                            chat with us!
                         </a>
 
                     </div>
@@ -233,8 +240,10 @@ async function loadCatalogue() {
     }
 
     try {
+
         const cacheKey = "2m-catalogue";
         const cacheDuration = 5 * 60 * 1000;
+
         let data = null;
         let cachedCatalogue = null;
 
@@ -249,8 +258,14 @@ async function loadCatalogue() {
             Date.now() - Number(cachedCatalogue.cachedAt || 0) < cacheDuration &&
             Array.isArray(cachedCatalogue.products)
         ) {
-            data = { success: true, products: cachedCatalogue.products };
+
+            data = {
+                success: true,
+                products: cachedCatalogue.products
+            };
+
         } else {
+
             if (categoryGrid) {
                 categoryGrid.innerHTML = `
                     <div class="col-12 text-center py-5">
@@ -270,7 +285,9 @@ async function loadCatalogue() {
             }
 
             const response = await fetch("/api/catalog", {
-                headers: { Accept: "application/json" },
+                headers: {
+                    Accept: "application/json"
+                },
                 cache: "no-store"
             });
 
@@ -283,6 +300,7 @@ async function loadCatalogue() {
             }
 
             if (!response.ok) {
+
                 const apiMessage = data?.message
                     ? String(data.message)
                     : "Unable to retrieve products.";
@@ -294,7 +312,8 @@ async function loadCatalogue() {
                 );
             }
 
-            if (data.success && Array.isArray(data.products)) {
+            if (data?.success && Array.isArray(data.products)) {
+
                 try {
                     sessionStorage.setItem(cacheKey, JSON.stringify({
                         cachedAt: Date.now(),
@@ -315,36 +334,50 @@ async function loadCatalogue() {
         // Make products available to the cart
         window.catalogProducts = products;
 
+
         // =====================================
         // INDIVIDUAL CATEGORY PAGE
+        // FILTER USING DATABASE CATEGORY ID
         // =====================================
 
         if (categoryGrid) {
 
-            const categorySlug = categoryGrid.dataset.category;
+            const categoryId = Number(categoryGrid.dataset.categoryId);
 
-            const categoryProducts = products.filter(product => {
-
-                const slug = String(product.slug || "");
-
-                return slug.startsWith(categorySlug + "-");
-
-            });
-
-            if (categoryProducts.length === 0) {
+            if (!Number.isInteger(categoryId) || categoryId <= 0) {
 
                 categoryGrid.innerHTML = `
                     <div class="col-12 text-center py-5">
-                        <p>No products found in this category.</p>
+                        <p>Category ID is missing or invalid.</p>
                     </div>
                 `;
 
             } else {
 
-                categoryGrid.innerHTML = categoryProducts
-                    .map(product => productCard(product))
-                    .join("");
+                const categoryProducts = products.filter(product => {
 
+                    return (
+                        Number(product.category_id) === categoryId &&
+                        String(product.status || "").toLowerCase() === "active"
+                    );
+
+                });
+
+                if (categoryProducts.length === 0) {
+
+                    categoryGrid.innerHTML = `
+                        <div class="col-12 text-center py-5">
+                            <p>No active products found in this category.</p>
+                        </div>
+                    `;
+
+                } else {
+
+                    categoryGrid.innerHTML = categoryProducts
+                        .map(product => productCard(product))
+                        .join("");
+
+                }
             }
         }
 
@@ -358,6 +391,10 @@ async function loadCatalogue() {
             const categories = {};
 
             products.forEach(product => {
+
+                if (String(product.status || "").toLowerCase() !== "active") {
+                    return;
+                }
 
                 const categoryName =
                     product.category_name || "Other Products";

@@ -70,7 +70,7 @@ function updateStatistics() {
     ).length;
 
     inactiveProducts.textContent = allProducts.filter(
-        product => product.status !== "active"
+        product => product.status === "inactive"
     ).length;
 }
 
@@ -201,7 +201,9 @@ function displayProducts(products) {
         const status = document.createElement("span");
         status.className = product.status === "active"
             ? "badge status-active"
-            : "badge status-inactive";
+            : product.status === "pending"
+                ? "badge bg-warning text-dark"
+                : "badge status-inactive";
 
         status.textContent = product.status || "inactive";
 
@@ -214,13 +216,7 @@ function displayProducts(products) {
         editButton.textContent = "Edit";
         editButton.addEventListener("click", () => editProduct(product));
 
-        const deleteButton = document.createElement("button");
-        deleteButton.type = "button";
-        deleteButton.className = "btn btn-sm btn-outline-danger";
-        deleteButton.textContent = "Delete";
-        deleteButton.addEventListener("click", () => deleteProduct(product));
-
-        actionsCell.append(editButton, deleteButton);
+        actionsCell.append(editButton);
 
         row.append(
             imageCell,
@@ -248,7 +244,7 @@ async function editProduct(product) {
     if (stock === null) return;
     const image = window.prompt("Image path", product.image || "");
     if (image === null) return;
-    const status = window.prompt("Status (active or inactive)", product.status);
+    const status = window.prompt("Status (active, pending or inactive)", product.status);
     if (status === null) return;
 
     try {
@@ -269,24 +265,6 @@ async function editProduct(product) {
         });
         const data = await response.json();
         if (!response.ok || !data.success) throw new Error(data.message || "Unable to update product.");
-        await loadProducts();
-    } catch (error) {
-        alert(error.message);
-    }
-}
-
-async function deleteProduct(product) {
-    if (!window.confirm(`Delete "${product.name}"? This cannot be undone.`)) return;
-
-    try {
-        const response = await fetch("/api/products", {
-            method: "DELETE",
-            credentials: "same-origin",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id: product.id })
-        });
-        const data = await response.json();
-        if (!response.ok || !data.success) throw new Error(data.message || "Unable to delete product.");
         await loadProducts();
     } catch (error) {
         alert(error.message);
