@@ -242,7 +242,83 @@
                 overflow-x: auto;
             }
         }
-    </style>
+    
+        /* REPORTS PAGE DESKTOP LAYOUT FIX */
+        .reports-page .admin-layout {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        .reports-page .admin-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 260px;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .reports-page .dashboard-content {
+            margin-left: 260px;
+            width: calc(100% - 260px);
+            min-width: 0;
+            padding: 0;
+            flex: 1;
+        }
+
+        .reports-page .reports-content {
+            width: 100%;
+            max-width: 100%;
+            padding: 28px;
+            overflow-x: hidden;
+        }
+
+        .reports-page .admin-topbar {
+            width: 100%;
+        }
+
+        @media (max-width: 900px) {
+            .reports-page .admin-sidebar {
+                width: 220px;
+            }
+
+            .reports-page .dashboard-content {
+                margin-left: 220px;
+                width: calc(100% - 220px);
+            }
+
+            .reports-page .reports-content {
+                padding: 22px 18px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .reports-page .admin-layout {
+                display: block;
+            }
+
+            .reports-page .admin-sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                min-height: auto;
+                bottom: auto;
+            }
+
+            .reports-page .dashboard-content {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .reports-page .reports-content {
+                padding: 18px 13px;
+            }
+        }
+
+</style>
 </head>
 
 <body class="dashboard-page reports-page">
@@ -596,3 +672,4 @@
 
 </body>
 </html>
+
