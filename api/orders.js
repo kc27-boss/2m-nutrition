@@ -1,5 +1,5 @@
 
-import pool from "./db.js";
+import pool from "../lib/db.js";
 import { randomBytes } from "crypto";
 
 export default async function handler(req, res) {
