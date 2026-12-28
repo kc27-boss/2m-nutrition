@@ -1,0 +1,357 @@
+
+import pool from "./db.js";
+import { randomBytes } from "crypto";
+
+export default async function handler(req, res) {
+    if (req.method !== "POST") {
+        res.setHeader("Allow", "POST");
+        return res.status(405).json({
+            success: false,
+            message: "Method not allowed."
+        });
+    }
+
+    let connection;
+
+    try {
+        const {
+            firstName,
+            lastName,
+            email,
+            phone,
+            address,
+            city,
+            country,
+            orderNotes,
+            paymentMethod,
+            items
+        } = req.body || {};
+
+        // Validate customer details
+        const customer = {
+            firstName: String(firstName || "").trim(),
+            lastName: String(lastName || "").trim(),
+            email: String(email || "").trim().toLowerCase(),
+            phone: String(phone || "").trim(),
+            address: String(address || "").trim(),
+            city: String(city || "").trim(),
+            country: String(country || "Uganda").trim()
+        };
+
+        if (
+            !customer.firstName ||
+            !customer.lastName ||
+            !customer.email ||
+            !customer.phone ||
+            !customer.address ||
+            !customer.city
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Please complete all required customer and delivery details."
+            });
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a valid email address."
+            });
+        }
+
+        const allowedPayments = [
+            "Cash on Delivery",
+            "Mobile Money",
+            "Bank Transfer"
+        ];
+
+        if (!allowedPayments.includes(paymentMethod)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please select a valid payment method."
+            });
+        }
+
+        if (!Array.isArray(items) || items.length === 0 || items.length > 50) {
+            return res.status(400).json({
+                success: false,
+                message: "Your cart is empty or contains too many items."
+            });
+        }
+
+        // Validate and combine duplicate product IDs
+        const quantities = new Map();
+
+        for (const item of items) {
+            const id = Number(item.id);
+            const quantity = Number(item.quantity);
+
+            if (
+                !Number.isSafeInteger(id) ||
+                id <= 0 ||
+                !Number.isSafeInteger(quantity) ||
+                quantity <= 0 ||
+                quantity > 99
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Your cart contains an invalid product or quantity."
+                });
+            }
+
+            quantities.set(
+                id,
+                (quantities.get(id) || 0) + quantity
+            );
+
+            if (quantities.get(id) > 99) {
+                return res.status(400).json({
+                    success: false,
+                    message: "A product quantity cannot exceed 99."
+                });
+            }
+        }
+
+        const productIds = [...quantities.keys()].sort((a, b) => a - b);
+
+        connection = await pool.getConnection();
+        await connection.beginTransaction();
+
+        // Lock products and retrieve official database prices
+        const placeholders = productIds.map(() => "?").join(",");
+
+        const [products] = await connection.execute(
+            `SELECT id, name, price, stock_quantity, status
+             FROM products
+             WHERE id IN (${placeholders})
+             ORDER BY id
+             FOR UPDATE`,
+            productIds
+        );
+
+        if (products.length !== productIds.length) {
+            throw new Error("One or more products could not be found.");
+        }
+
+        let subtotal = 0;
+
+        const orderItems = products.map(product => {
+            const quantity = quantities.get(Number(product.id));
+
+            if (product.status !== "active") {
+                throw new Error(
+                    `${product.name} is currently unavailable.`
+                );
+            }
+
+            if (Number(product.stock_quantity) < quantity) {
+                throw new Error(
+                    `Insufficient stock for ${product.name}. Available quantity: ${product.stock_quantity}.`
+                );
+            }
+
+            const unitPrice = Number(product.price);
+
+            if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+                throw new Error(
+                    `Invalid price recorded for ${product.name}.`
+                );
+            }
+
+            const itemSubtotal = Math.round(unitPrice * quantity * 100) / 100;
+
+            subtotal += itemSubtotal;
+
+            return {
+                productId: Number(product.id),
+                name: product.name,
+                quantity,
+                unitPrice,
+                subtotal: itemSubtotal
+            };
+        });
+
+        subtotal = Math.round(subtotal * 100) / 100;
+
+        // Find existing customer by email
+        const [existingCustomers] = await connection.execute(
+            `SELECT id
+             FROM customers
+             WHERE email = ?
+             LIMIT 1
+             FOR UPDATE`,
+            [customer.email]
+        );
+
+        let customerId;
+
+        if (existingCustomers.length > 0) {
+            customerId = existingCustomers[0].id;
+
+            await connection.execute(
+                `UPDATE customers
+                 SET first_name = ?,
+                     last_name = ?,
+                     phone = ?,
+                     address = ?,
+                     city = ?,
+                     country = ?
+                 WHERE id = ?`,
+                [
+                    customer.firstName,
+                    customer.lastName,
+                    customer.phone,
+                    customer.address,
+                    customer.city,
+                    customer.country,
+                    customerId
+                ]
+            );
+        } else {
+            const [customerResult] = await connection.execute(
+                `INSERT INTO customers
+                 (first_name, last_name, email, phone, address, city, country)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)`,
+                [
+                    customer.firstName,
+                    customer.lastName,
+                    customer.email,
+                    customer.phone,
+                    customer.address,
+                    customer.city,
+                    customer.country
+                ]
+            );
+
+            customerId = customerResult.insertId;
+        }
+
+        // Generate unique order number
+        const orderNumber =
+            "2MN-" +
+            Date.now() +
+            "-" +
+            randomBytes(3).toString("hex").toUpperCase();
+
+        // Delivery fee is awaiting confirmation
+        const deliveryFee = 0;
+        const total = subtotal;
+
+        const notes = [
+            String(orderNotes || "").trim(),
+            "Delivery fee: To be confirmed by 2M Nutrition."
+        ].filter(Boolean).join("\n");
+
+        const deliveryAddress = [
+            customer.address,
+            customer.city,
+            customer.country
+        ].join(", ");
+
+        // Create order
+        const [orderResult] = await connection.execute(
+            `INSERT INTO orders
+             (
+                 order_number,
+                 customer_id,
+                 subtotal,
+                 delivery_fee,
+                 total,
+                 payment_method,
+                 payment_status,
+                 order_status,
+                 delivery_address,
+                 order_notes
+             )
+             VALUES (?, ?, ?, ?, ?, ?, 'pending', 'pending', ?, ?)`,
+            [
+                orderNumber,
+                customerId,
+                subtotal,
+                deliveryFee,
+                total,
+                paymentMethod,
+                deliveryAddress,
+                notes
+            ]
+        );
+
+        const orderId = orderResult.insertId;
+
+        // Save order items and reserve their stock
+        for (const item of orderItems) {
+            await connection.execute(
+                `INSERT INTO order_items
+                 (order_id, product_id, quantity, unit_price, subtotal)
+                 VALUES (?, ?, ?, ?, ?)`,
+                [
+                    orderId,
+                    item.productId,
+                    item.quantity,
+                    item.unitPrice,
+                    item.subtotal
+                ]
+            );
+
+            await connection.execute(
+                `UPDATE products
+                 SET stock_quantity = stock_quantity - ?
+                 WHERE id = ? AND stock_quantity >= ?`,
+                [
+                    item.quantity,
+                    item.productId,
+                    item.quantity
+                ]
+            );
+        }
+
+        await connection.commit();
+
+        return res.status(201).json({
+            success: true,
+            message: "Your order has been placed successfully.",
+            order: {
+                id: orderId,
+                orderNumber,
+                subtotal,
+                deliveryFee,
+                total,
+                paymentMethod,
+                paymentStatus: "pending",
+                orderStatus: "pending"
+            }
+        });
+
+    } catch (error) {
+        if (connection) {
+            try {
+                await connection.rollback();
+            } catch (rollbackError) {
+                console.error("Order rollback error:", rollbackError);
+            }
+        }
+
+        console.error("Order API error:", error);
+
+        const message = error.message || "Unable to place your order.";
+
+        const clientError = [
+            "One or more products could not be found.",
+        ].includes(message) ||
+        message.includes("unavailable") ||
+        message.includes("Insufficient stock") ||
+        message.includes("Invalid price");
+
+        return res.status(clientError ? 400 : 500).json({
+            success: false,
+            message: clientError
+                ? message
+                : "We could not process your order. Please try again or contact our team."
+        });
+
+    } finally {
+        if (connection) {
+            connection.release();
+        }
+    }
+}
