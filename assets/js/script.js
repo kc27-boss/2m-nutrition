@@ -2,9 +2,12 @@
 // =====================================
 // 2M NUTRITION - MAIN WEBSITE SCRIPT
 // DATABASE CONNECTED PRODUCT CATALOGUE
+// CART + PRODUCT SEARCH
 // =====================================
 
 const CART_KEY = "2m-cart";
+const CATALOGUE_CACHE_KEY = "2m-catalogue";
+const CATALOGUE_CACHE_DURATION = 5 * 60 * 1000;
 
 
 // =====================================
@@ -225,6 +228,95 @@ function productCard(product) {
 
 
 // =====================================
+// GET CATALOGUE FROM CACHE OR DATABASE
+// =====================================
+
+async function getCatalogueProducts() {
+
+    // Reuse products already loaded on this page
+    if (
+        Array.isArray(window.catalogProducts) &&
+        window.catalogProducts.length
+    ) {
+        return window.catalogProducts;
+    }
+
+    // Check session storage
+    try {
+
+        const cachedCatalogue = JSON.parse(
+            sessionStorage.getItem(CATALOGUE_CACHE_KEY)
+        );
+
+        if (
+            cachedCatalogue &&
+            Date.now() - Number(cachedCatalogue.cachedAt || 0) < CATALOGUE_CACHE_DURATION &&
+            Array.isArray(cachedCatalogue.products)
+        ) {
+
+            window.catalogProducts = cachedCatalogue.products;
+
+            return cachedCatalogue.products;
+        }
+
+    } catch (error) {
+        // Continue to database if cache is unavailable.
+    }
+
+    // Fetch products from the live database API
+    const response = await fetch("/api/catalog", {
+        headers: {
+            Accept: "application/json"
+        },
+        cache: "no-store"
+    });
+
+    const responseText = await response.text();
+
+    let data = null;
+
+    try {
+        data = responseText ? JSON.parse(responseText) : null;
+    } catch (error) {
+        throw new Error("The catalogue returned an invalid response.");
+    }
+
+    if (!response.ok) {
+
+        const message = data?.message
+            ? String(data.message)
+            : "Unable to retrieve products.";
+
+        throw new Error(
+            response.status === 404
+                ? "Catalogue API route not found. Please check the deployment."
+                : `${message} (${response.status})`
+        );
+    }
+
+    if (!data?.success || !Array.isArray(data.products)) {
+        throw new Error("Invalid catalogue response.");
+    }
+
+    window.catalogProducts = data.products;
+
+    // Save catalogue for five minutes
+    try {
+
+        sessionStorage.setItem(CATALOGUE_CACHE_KEY, JSON.stringify({
+            cachedAt: Date.now(),
+            products: data.products
+        }));
+
+    } catch (error) {
+        // Catalogue still works if storage is unavailable.
+    }
+
+    return data.products;
+}
+
+
+// =====================================
 // LOAD PRODUCTS FROM TIDB
 // =====================================
 
@@ -233,7 +325,7 @@ async function loadCatalogue() {
     const categoryGrid = document.getElementById("categoryProducts");
     const shopGrid = document.getElementById("shopProducts");
 
-    // No need to fetch products on unrelated pages
+    // No need to render catalogue on unrelated pages
     if (!categoryGrid && !shopGrid) {
         updateCartCount();
         return;
@@ -241,103 +333,28 @@ async function loadCatalogue() {
 
     try {
 
-        const cacheKey = "2m-catalogue";
-        const cacheDuration = 5 * 60 * 1000;
-
-        let data = null;
-        let cachedCatalogue = null;
-
-        try {
-            cachedCatalogue = JSON.parse(sessionStorage.getItem(cacheKey));
-        } catch (error) {
-            cachedCatalogue = null;
+        if (categoryGrid) {
+            categoryGrid.innerHTML = `
+                <div class="col-12 text-center py-5">
+                    <div class="spinner-border text-primary"></div>
+                    <p class="mt-3">Loading products...</p>
+                </div>
+            `;
         }
 
-        if (
-            cachedCatalogue &&
-            Date.now() - Number(cachedCatalogue.cachedAt || 0) < cacheDuration &&
-            Array.isArray(cachedCatalogue.products)
-        ) {
-
-            data = {
-                success: true,
-                products: cachedCatalogue.products
-            };
-
-        } else {
-
-            if (categoryGrid) {
-                categoryGrid.innerHTML = `
-                    <div class="col-12 text-center py-5">
-                        <div class="spinner-border text-primary"></div>
-                        <p class="mt-3">Loading products...</p>
-                    </div>
-                `;
-            }
-
-            if (shopGrid) {
-                shopGrid.innerHTML = `
-                    <div class="col-12 text-center py-5">
-                        <div class="spinner-border text-primary"></div>
-                        <p class="mt-3">Loading products...</p>
-                    </div>
-                `;
-            }
-
-            const response = await fetch("/api/catalog", {
-                headers: {
-                    Accept: "application/json"
-                },
-                cache: "no-store"
-            });
-
-            const responseText = await response.text();
-
-            try {
-                data = responseText ? JSON.parse(responseText) : null;
-            } catch (error) {
-                data = null;
-            }
-
-            if (!response.ok) {
-
-                const apiMessage = data?.message
-                    ? String(data.message)
-                    : "Unable to retrieve products.";
-
-                throw new Error(
-                    response.status === 404
-                        ? "Catalogue API route not found. Please ensure the latest deployment includes the /api/catalog serverless function."
-                        : `${apiMessage} (${response.status})`
-                );
-            }
-
-            if (data?.success && Array.isArray(data.products)) {
-
-                try {
-                    sessionStorage.setItem(cacheKey, JSON.stringify({
-                        cachedAt: Date.now(),
-                        products: data.products
-                    }));
-                } catch (error) {
-                    // Catalogue loading still works when browser storage is unavailable.
-                }
-            }
+        if (shopGrid) {
+            shopGrid.innerHTML = `
+                <div class="col-12 text-center py-5">
+                    <div class="spinner-border text-primary"></div>
+                    <p class="mt-3">Loading products...</p>
+                </div>
+            `;
         }
 
-        if (!data?.success || !Array.isArray(data.products)) {
-            throw new Error("Invalid catalogue response.");
-        }
-
-        const products = data.products;
-
-        // Make products available to the cart
-        window.catalogProducts = products;
-
+        const products = await getCatalogueProducts();
 
         // =====================================
         // INDIVIDUAL CATEGORY PAGE
-        // FILTER USING DATABASE CATEGORY ID
         // =====================================
 
         if (categoryGrid) {
@@ -468,6 +485,200 @@ async function loadCatalogue() {
 
 
 // =====================================
+// HEADER PRODUCT SEARCH
+// =====================================
+
+function initializeProductSearch() {
+
+    const toggle = document.getElementById("searchToggle");
+    const panel = document.getElementById("productSearchPanel");
+    const input = document.getElementById("productSearchInput");
+    const results = document.getElementById("productSearchResults");
+
+    // Only activate when the search HTML exists
+    if (!toggle || !panel || !input || !results) {
+        return;
+    }
+
+    let products = null;
+    let loadingProducts = null;
+
+    // Open and close search panel
+    toggle.addEventListener("click", async function () {
+
+        const isOpening = panel.classList.contains("d-none");
+
+        panel.classList.toggle("d-none");
+
+        toggle.setAttribute("aria-expanded", String(isOpening));
+
+        if (!isOpening) {
+            return;
+        }
+
+        input.focus();
+
+        if (products) {
+            return;
+        }
+
+        results.innerHTML = `
+            <p class="search-hint">Loading products...</p>
+        `;
+
+        try {
+
+            // Prevent multiple simultaneous catalogue requests
+            if (!loadingProducts) {
+                loadingProducts = getCatalogueProducts();
+            }
+
+            products = await loadingProducts;
+
+            results.innerHTML = `
+                <p class="search-hint">Type a product name to search.</p>
+            `;
+
+        } catch (error) {
+
+            console.error("Product search error:", error);
+
+            results.innerHTML = `
+                <p class="text-danger">
+                    ${escapeHTML(error.message)}
+                </p>
+            `;
+
+            loadingProducts = null;
+        }
+
+    });
+
+
+    // Search as the customer types
+    input.addEventListener("input", function () {
+
+        const query = input.value.trim().toLowerCase();
+
+        if (!query) {
+
+            results.innerHTML = `
+                <p class="search-hint">Type a product name to search.</p>
+            `;
+
+            return;
+        }
+
+        if (!products) {
+
+            results.innerHTML = `
+                <p class="search-hint">Please wait while products load.</p>
+            `;
+
+            return;
+        }
+
+        const matches = products.filter(product => {
+
+            if (String(product.status || "").toLowerCase() !== "active") {
+                return false;
+            }
+
+            const searchableText = [
+                product.name,
+                product.category_name,
+                product.description
+            ].join(" ").toLowerCase();
+
+            return searchableText.includes(query);
+        });
+
+
+        if (matches.length === 0) {
+
+            results.innerHTML = `
+                <p class="search-hint">No matching products found.</p>
+            `;
+
+            return;
+        }
+
+
+        // Show up to 10 matching products
+        results.innerHTML = matches.slice(0, 10).map(product => {
+
+            const price = Number(product.price || 0);
+
+            const priceText = Number.isFinite(price) && price > 0
+                ? "UGX " + price.toLocaleString("en-UG")
+                : "Contact us for price";
+
+            const link = "/pages/product.html?slug=" +
+                encodeURIComponent(String(product.slug || ""));
+
+            return `
+                <a class="search-result-item" href="${link}">
+
+                    <span class="search-result-details">
+
+                        <strong>
+                            ${escapeHTML(product.name)}
+                        </strong>
+
+                        <small>
+                            ${escapeHTML(product.category_name || "")}
+                        </small>
+
+                    </span>
+
+                    <span class="search-result-price">
+                        ${escapeHTML(priceText)}
+                    </span>
+
+                </a>
+            `;
+
+        }).join("");
+
+    });
+
+
+    // Close search when Escape is pressed
+    input.addEventListener("keydown", function (event) {
+
+        if (event.key === "Escape") {
+
+            panel.classList.add("d-none");
+
+            toggle.setAttribute("aria-expanded", "false");
+
+            input.value = "";
+
+            results.innerHTML = "";
+        }
+
+    });
+
+
+    // Close search when clicking outside the search area
+    document.addEventListener("click", function (event) {
+
+        if (
+            !panel.contains(event.target) &&
+            !toggle.contains(event.target)
+        ) {
+
+            panel.classList.add("d-none");
+
+            toggle.setAttribute("aria-expanded", "false");
+        }
+
+    });
+
+}
+
+
+// =====================================
 // INITIALIZE WEBSITE
 // =====================================
 
@@ -476,5 +687,7 @@ document.addEventListener("DOMContentLoaded", function () {
     updateCartCount();
 
     loadCatalogue();
+
+    initializeProductSearch();
 
 });
