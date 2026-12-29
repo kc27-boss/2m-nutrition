@@ -1,387 +1,230 @@
 
-document.addEventListener("DOMContentLoaded", () => {
-    const tableBody = document.getElementById("inventoryTableBody");
-    const tableContainer = document.getElementById("inventoryTableContainer");
-    const loading = document.getElementById("inventoryLoading");
-    const errorBox = document.getElementById("inventoryError");
-    const emptyBox = document.getElementById("inventoryEmpty");
+const API_URL = "/api/inventory";
 
-    const totalProducts = document.getElementById("totalProducts");
-    const totalStock = document.getElementById("totalStock");
-    const lowStock = document.getElementById("lowStock");
-    const outOfStock = document.getElementById("outOfStock");
+let inventoryProducts = [];
 
-    const searchInput = document.getElementById("searchInventory");
-    const filterInput = document.getElementById("inventoryFilter");
-    const resultsCount = document.getElementById("resultsCount");
-    const refreshButton = document.getElementById("refreshInventory");
-    const messageBox = document.getElementById("inventoryMessage");
+const elements = {
+    totalProducts: document.getElementById("totalProducts"),
+    totalStock: document.getElementById("totalStock"),
+    lowStock: document.getElementById("lowStock"),
+    outOfStock: document.getElementById("outOfStock"),
+    search: document.getElementById("searchInventory"),
+    filter: document.getElementById("inventoryFilter"),
+    resultsCount: document.getElementById("resultsCount"),
+    tableBody: document.getElementById("inventoryTableBody"),
+    tableContainer: document.getElementById("inventoryTableContainer"),
+    loading: document.getElementById("inventoryLoading"),
+    error: document.getElementById("inventoryError"),
+    empty: document.getElementById("inventoryEmpty"),
+    message: document.getElementById("inventoryMessage"),
+    refresh: document.getElementById("refreshInventory")
+};
 
-    let allProducts = [];
-    let savingIds = new Set();
+function showMessage(message, type = "success") {
+    elements.message.className = `alert alert-${type}`;
+    elements.message.textContent = message;
 
-    const escapeHTML = value =>
-        String(value ?? "").replace(/[&<>"']/g, character => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        })[character]);
+    window.scrollTo({ top: 0, behavior: "smooth" });
 
-    const numberFormat = value =>
-        Number(value || 0).toLocaleString("en-UG");
+    setTimeout(() => {
+        elements.message.classList.add("d-none");
+    }, 4000);
+}
 
-    function showMessage(message, type = "success") {
-        messageBox.textContent = message;
-        messageBox.className = `alert alert-${type}`;
-    }
+function getStockStatus(product) {
+    const quantity = Number(product.stock_quantity || 0);
+    const reorder = Number(product.reorder_level ?? 5);
 
-    function hideMessage() {
-        messageBox.classList.add("d-none");
-    }
-
-    function getStockStatus(product) {
-        const available = Number(product.quantity_available || 0);
-        const reorder = Number(product.reorder_level || 0);
-
-        if (available <= 0) {
-            return {
-                label: "Out of Stock",
-                className: "stock-empty"
-            };
-        }
-
-        if (available <= reorder) {
-            return {
-                label: "Low Stock",
-                className: "stock-low"
-            };
-        }
-
+    if (quantity <= 0) {
         return {
-            label: "In Stock",
-            className: "stock-good"
+            label: "Out of Stock",
+            className: "stock-empty",
+            filter: "out"
         };
     }
 
-    function updateStatistics() {
-        totalProducts.textContent = allProducts.length;
-
-        totalStock.textContent = numberFormat(
-            allProducts.reduce(
-                (sum, product) =>
-                    sum + Number(product.stock_quantity || 0),
-                0
-            )
-        );
-
-        lowStock.textContent = allProducts.filter(product => {
-            const available = Number(product.quantity_available || 0);
-            const reorder = Number(product.reorder_level || 0);
-
-            return available > 0 && available <= reorder;
-        }).length;
-
-        outOfStock.textContent = allProducts.filter(
-            product => Number(product.quantity_available || 0) <= 0
-        ).length;
+    if (quantity <= reorder) {
+        return {
+            label: "Low Stock",
+            className: "stock-low",
+            filter: "low"
+        };
     }
 
-    function renderProducts() {
-        const search = searchInput.value.trim().toLowerCase();
-        const filter = filterInput.value;
+    return {
+        label: "In Stock",
+        className: "stock-good",
+        filter: "good"
+    };
+}
 
-        const filtered = allProducts.filter(product => {
-            const name = String(product.name || "").toLowerCase();
-            const available = Number(product.quantity_available || 0);
-            const reorder = Number(product.reorder_level || 0);
-            const mismatch =
-                Number(product.stock_quantity || 0) !== available;
+function updateSummary(summary) {
+    elements.totalProducts.textContent = summary.totalProducts ?? 0;
+    elements.totalStock.textContent = summary.totalStock ?? 0;
+    elements.lowStock.textContent = summary.lowStock ?? 0;
+    elements.outOfStock.textContent = summary.outOfStock ?? 0;
+}
 
-            const matchesSearch = name.includes(search);
+async function loadInventory() {
+    elements.loading.classList.remove("d-none");
+    elements.error.classList.add("d-none");
+    elements.tableContainer.classList.add("d-none");
+    elements.empty.classList.add("d-none");
 
-            let matchesFilter = true;
-
-            if (filter === "low") {
-                matchesFilter = available > 0 && available <= reorder;
-            }
-
-            if (filter === "out") {
-                matchesFilter = available <= 0;
-            }
-
-            if (filter === "mismatch") {
-                matchesFilter = mismatch;
-            }
-
-            return matchesSearch && matchesFilter;
+    try {
+        const response = await fetch(API_URL, {
+            method: "GET",
+            credentials: "include",
+            cache: "no-store"
         });
 
-        resultsCount.textContent =
-            `${filtered.length} product${filtered.length === 1 ? "" : "s"}`;
+        const data = await response.json();
 
-        tableBody.innerHTML = "";
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to load inventory.");
+        }
 
-        filtered.forEach(product => {
-            const status = getStockStatus(product);
-            const mismatch =
-                Number(product.stock_quantity || 0) !==
-                Number(product.quantity_available || 0);
+        inventoryProducts = data.products || [];
 
-            const row = document.createElement("tr");
+        updateSummary(data.summary || {});
+        renderInventory();
 
-            row.dataset.id = product.id;
-
-            row.innerHTML = `
-                <td>
-                    <input
-                        type="text"
-                        class="form-control name-input"
-                        data-field="name"
-                        value="${escapeHTML(product.name)}"
-                        maxlength="200"
-                    >
-                    <small class="text-muted">ID: ${Number(product.id)}</small>
-                </td>
-
-                <td>
-                    <input
-                        type="number"
-                        class="form-control quantity-input"
-                        data-field="stock_quantity"
-                        value="${Number(product.stock_quantity || 0)}"
-                        min="0"
-                        step="1"
-                    >
-                </td>
-
-                <td>
-                    <input
-                        type="number"
-                        class="form-control quantity-input"
-                        data-field="quantity_available"
-                        value="${Number(product.quantity_available || 0)}"
-                        min="0"
-                        step="1"
-                    >
-                </td>
-
-                <td>
-                    <input
-                        type="number"
-                        class="form-control quantity-input"
-                        data-field="reorder_level"
-                        value="${Number(product.reorder_level || 0)}"
-                        min="0"
-                        step="1"
-                    >
-                </td>
-
-                <td>
-                    <span class="stock-badge ${status.className}">
-                        ${status.label}
-                    </span>
-
-                    ${mismatch ? `
-                        <div class="mt-1">
-                            <span class="stock-badge stock-mismatch">
-                                Values differ
-                            </span>
-                        </div>
-                    ` : ""}
-                </td>
-
-                <td class="edit-actions">
-                    <button
-                        type="button"
-                        class="btn btn-sm btn-primary save-inventory"
-                    >
-                        <i class="bi bi-check-lg"></i> Save
-                    </button>
-
-                    <button
-                        type="button"
-                        class="btn btn-sm btn-outline-secondary cancel-inventory"
-                    >
-                        Cancel
-                    </button>
-                </td>
-            `;
-
-            tableBody.appendChild(row);
-        });
-
-        tableContainer.classList.toggle("d-none", filtered.length === 0);
-        emptyBox.classList.toggle("d-none", filtered.length !== 0);
+    } catch (error) {
+        elements.error.textContent = error.message;
+        elements.error.classList.remove("d-none");
+    } finally {
+        elements.loading.classList.add("d-none");
     }
+}
 
-    async function loadInventory() {
-        try {
-            loading.classList.remove("d-none");
-            tableContainer.classList.add("d-none");
-            errorBox.classList.add("d-none");
-            emptyBox.classList.add("d-none");
-            hideMessage();
+function renderInventory() {
+    const searchTerm = elements.search.value.trim().toLowerCase();
+    const filter = elements.filter.value;
 
-            const response = await fetch("/api/inventory", {
-                method: "GET",
-                credentials: "same-origin",
-                cache: "no-store"
-            });
+    const filteredProducts = inventoryProducts.filter(product => {
+        const matchesSearch = String(product.name || "")
+            .toLowerCase()
+            .includes(searchTerm);
 
-            const data = await response.json();
+        const status = getStockStatus(product);
+        const matchesFilter = filter === "all" || status.filter === filter;
 
-            if (response.status === 401) {
-                window.location.href = "index.html";
-                return;
-            }
-
-            if (!response.ok || !data.success) {
-                throw new Error(
-                    data.message || "Unable to load inventory."
-                );
-            }
-
-            allProducts = data.products || [];
-
-            updateStatistics();
-            renderProducts();
-
-        } catch (error) {
-            console.error("Inventory loading error:", error);
-
-            errorBox.textContent = error.message;
-            errorBox.classList.remove("d-none");
-
-        } finally {
-            loading.classList.add("d-none");
-        }
-    }
-
-    function validateRow(row) {
-        const fields = {};
-
-        for (const field of [
-            "name",
-            "stock_quantity",
-            "quantity_available",
-            "reorder_level"
-        ]) {
-            const input = row.querySelector(`[data-field="${field}"]`);
-
-            if (field === "name") {
-                fields[field] = input.value.trim();
-
-                if (!fields[field] || fields[field].length > 200) {
-                    throw new Error("Enter a valid product name.");
-                }
-
-                continue;
-            }
-
-            const value = input.value.trim();
-            const number = Number(value);
-
-            if (
-                value === "" ||
-                !Number.isSafeInteger(number) ||
-                number < 0
-            ) {
-                throw new Error(
-                    "Quantities and reorder levels must be non-negative whole numbers."
-                );
-            }
-
-            fields[field] = number;
-        }
-
-        return fields;
-    }
-
-    async function saveRow(row) {
-        const id = Number(row.dataset.id);
-
-        if (savingIds.has(id)) return;
-
-        const button = row.querySelector(".save-inventory");
-
-        try {
-            hideMessage();
-
-            const fields = validateRow(row);
-
-            savingIds.add(id);
-            button.disabled = true;
-            button.innerHTML =
-                '<span class="spinner-border spinner-border-sm"></span> Saving';
-
-            const response = await fetch("/api/inventory", {
-                method: "PUT",
-                credentials: "same-origin",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    id,
-                    ...fields
-                })
-            });
-
-            const data = await response.json();
-
-            if (response.status === 401) {
-                window.location.href = "index.html";
-                return;
-            }
-
-            if (!response.ok || !data.success) {
-                throw new Error(
-                    data.message || "Unable to save inventory."
-                );
-            }
-
-            showMessage(
-                `${fields.name} updated successfully.`,
-                "success"
-            );
-
-            await loadInventory();
-
-        } catch (error) {
-            console.error("Inventory save error:", error);
-
-            showMessage(error.message, "danger");
-
-        } finally {
-            savingIds.delete(id);
-
-            if (button) {
-                button.disabled = false;
-                button.innerHTML =
-                    '<i class="bi bi-check-lg"></i> Save';
-            }
-        }
-    }
-
-    tableBody.addEventListener("click", event => {
-        const saveButton = event.target.closest(".save-inventory");
-        const cancelButton = event.target.closest(".cancel-inventory");
-
-        if (saveButton) {
-            const row = saveButton.closest("tr");
-            saveRow(row);
-        }
-
-        if (cancelButton) {
-            renderProducts();
-            hideMessage();
-        }
+        return matchesSearch && matchesFilter;
     });
 
-    searchInput.addEventListener("input", renderProducts);
-    filterInput.addEventListener("change", renderProducts);
-    refreshButton.addEventListener("click", loadInventory);
+    elements.tableBody.innerHTML = "";
 
-    loadInventory();
-});
+    elements.resultsCount.textContent =
+        `${filteredProducts.length} product${filteredProducts.length === 1 ? "" : "s"}`;
+
+    if (filteredProducts.length === 0) {
+        elements.tableContainer.classList.add("d-none");
+        elements.empty.classList.remove("d-none");
+        return;
+    }
+
+    elements.empty.classList.add("d-none");
+    elements.tableContainer.classList.remove("d-none");
+
+    filteredProducts.forEach(product => {
+        const status = getStockStatus(product);
+        const quantity = Number(product.stock_quantity || 0);
+
+        const row = document.createElement("tr");
+
+        const nameCell = document.createElement("td");
+        nameCell.className = "product-name";
+        nameCell.textContent = product.name;
+
+        const quantityCell = document.createElement("td");
+
+        const quantityInput = document.createElement("input");
+        quantityInput.type = "number";
+        quantityInput.min = "0";
+        quantityInput.step = "1";
+        quantityInput.className = "form-control form-control-sm quantity-input";
+        quantityInput.value = quantity;
+        quantityInput.setAttribute("aria-label", `Stock quantity for ${product.name}`);
+
+        quantityCell.appendChild(quantityInput);
+
+        const statusCell = document.createElement("td");
+
+        const badge = document.createElement("span");
+        badge.className = `stock-badge ${status.className}`;
+        badge.textContent = status.label;
+
+        statusCell.appendChild(badge);
+
+        const actionCell = document.createElement("td");
+
+        const saveButton = document.createElement("button");
+        saveButton.type = "button";
+        saveButton.className = "btn btn-sm btn-primary";
+        saveButton.innerHTML = '<i class="bi bi-check-lg"></i> Update';
+
+        saveButton.addEventListener("click", async () => {
+            await updateStock(product.id, quantityInput, saveButton);
+        });
+
+        actionCell.appendChild(saveButton);
+
+        row.append(nameCell, quantityCell, statusCell, actionCell);
+
+        elements.tableBody.appendChild(row);
+    });
+}
+
+async function updateStock(id, input, button) {
+    const quantity = Number(input.value);
+
+    if (
+        input.value.trim() === "" ||
+        !Number.isSafeInteger(quantity) ||
+        quantity < 0
+    ) {
+        showMessage("Enter a valid non-negative whole number.", "warning");
+        input.focus();
+        return;
+    }
+
+    const originalText = button.innerHTML;
+
+    button.disabled = true;
+    button.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Saving';
+
+    try {
+        const response = await fetch(API_URL, {
+            method: "PUT",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                id,
+                stock_quantity: quantity
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to update stock.");
+        }
+
+        showMessage(data.message || "Stock updated successfully.");
+
+        await loadInventory();
+
+    } catch (error) {
+        showMessage(error.message, "danger");
+        button.disabled = false;
+        button.innerHTML = originalText;
+    }
+}
+
+elements.search.addEventListener("input", renderInventory);
+elements.filter.addEventListener("change", renderInventory);
+elements.refresh.addEventListener("click", loadInventory);
+
+loadInventory();

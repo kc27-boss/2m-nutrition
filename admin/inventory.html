@@ -67,14 +67,7 @@
         }
 
         .quantity-input {
-            width: 95px;
-            min-width: 75px;
-            font-size: 13px;
-        }
-
-        .name-input {
-            min-width: 155px;
-            font-size: 13px;
+            width: 100px;
         }
 
         .stock-badge {
@@ -99,15 +92,6 @@
             color: #b91c1c;
         }
 
-        .stock-mismatch {
-            background: #e0e7ff;
-            color: #3730a3;
-        }
-
-        .edit-actions {
-            white-space: nowrap;
-        }
-
         .empty-message {
             padding: 40px;
             text-align: center;
@@ -126,13 +110,10 @@
 
 <div class="inventory-container">
 
-    <!-- HEADER -->
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
-            <h3 class="page-title mb-1">Inventory Management</h3>
-            <p class="text-muted mb-0">
-                Monitor stock levels and manage product quantities.
-            </p>
+            <h3 class="page-title mb-1">Inventory</h3>
+            <p class="text-muted mb-0">Manage your product stock quantities.</p>
         </div>
 
         <a href="dashboard.html" class="btn btn-outline-secondary">
@@ -145,11 +126,9 @@
 
         <div class="col-6 col-xl-3">
             <div class="inventory-card p-3">
+                <small class="text-muted">Total Products</small>
                 <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <small class="text-muted">Total Products</small>
-                        <div class="stat-number" id="totalProducts">0</div>
-                    </div>
+                    <div class="stat-number" id="totalProducts">0</div>
                     <div class="stat-icon bg-primary-subtle text-primary">
                         <i class="bi bi-box-seam"></i>
                     </div>
@@ -159,11 +138,9 @@
 
         <div class="col-6 col-xl-3">
             <div class="inventory-card p-3">
+                <small class="text-muted">Total Stock</small>
                 <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <small class="text-muted">Total Stock Units</small>
-                        <div class="stat-number" id="totalStock">0</div>
-                    </div>
+                    <div class="stat-number" id="totalStock">0</div>
                     <div class="stat-icon bg-info-subtle text-info">
                         <i class="bi bi-boxes"></i>
                     </div>
@@ -173,11 +150,9 @@
 
         <div class="col-6 col-xl-3">
             <div class="inventory-card p-3">
+                <small class="text-muted">Low Stock</small>
                 <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <small class="text-muted">Low Stock</small>
-                        <div class="stat-number text-warning" id="lowStock">0</div>
-                    </div>
+                    <div class="stat-number text-warning" id="lowStock">0</div>
                     <div class="stat-icon bg-warning-subtle text-warning">
                         <i class="bi bi-exclamation-triangle"></i>
                     </div>
@@ -187,11 +162,9 @@
 
         <div class="col-6 col-xl-3">
             <div class="inventory-card p-3">
+                <small class="text-muted">Out of Stock</small>
                 <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <small class="text-muted">Out of Stock</small>
-                        <div class="stat-number text-danger" id="outOfStock">0</div>
-                    </div>
+                    <div class="stat-number text-danger" id="outOfStock">0</div>
                     <div class="stat-icon bg-danger-subtle text-danger">
                         <i class="bi bi-x-circle"></i>
                     </div>
@@ -201,18 +174,15 @@
 
     </div>
 
-    <!-- MESSAGES -->
     <div id="inventoryMessage" class="alert d-none" role="alert"></div>
 
-    <!-- INVENTORY TABLE -->
+    <!-- PRODUCT STOCK -->
     <div class="inventory-card p-3">
 
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
             <div>
                 <h5 class="fw-bold mb-1">Product Stock</h5>
-                <small class="text-muted">
-                    Edit each field independently, then save the row.
-                </small>
+                <small class="text-muted">Update the quantity available for each product.</small>
             </div>
 
             <button class="btn btn-outline-primary" id="refreshInventory">
@@ -222,21 +192,20 @@
 
         <div class="row g-2 mb-3">
 
-            <div class="col-md-6">
+            <div class="col-md-7">
                 <input
                     type="search"
                     class="form-control"
                     id="searchInventory"
-                    placeholder="Search product name..."
+                    placeholder="Search products..."
                 >
             </div>
 
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <select class="form-select" id="inventoryFilter">
                     <option value="all">All Products</option>
                     <option value="low">Low Stock</option>
                     <option value="out">Out of Stock</option>
-                    <option value="mismatch">Stock Mismatch</option>
                 </select>
             </div>
 
@@ -256,37 +225,24 @@
         <div id="inventoryError" class="alert alert-danger d-none"></div>
 
         <div id="inventoryTableContainer" class="table-responsive d-none">
-
             <table class="table table-hover align-middle mb-0">
-
                 <thead>
                     <tr>
-                        <th>Product Name</th>
-                        <th>Stock Quantity</th>
-                        <th>Available Quantity</th>
-                        <th>Reorder Level</th>
-                        <th>Stock Status</th>
-                        <th>Actions</th>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Status</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
-
                 <tbody id="inventoryTableBody"></tbody>
-
             </table>
-
         </div>
 
         <div id="inventoryEmpty" class="empty-message d-none">
             <i class="bi bi-box-seam fs-1"></i>
-            <p class="mb-0 mt-2">No inventory products found.</p>
+            <p class="mb-0 mt-2">No products found.</p>
         </div>
 
-    </div>
-
-    <div class="mt-3 small text-muted">
-        <i class="bi bi-info-circle"></i>
-        Stock Quantity and Available Quantity are separate database values.
-        Editing one will not automatically change the other.
     </div>
 
 </div>
