@@ -6,7 +6,7 @@
 // =====================================
 
 const CART_KEY = "2m-cart";
-const CATALOGUE_CACHE_KEY = "2m-catalogue-v2";
+const CATALOGUE_CACHE_KEY = "2m-catalogue-v3";
 const CATALOGUE_CACHE_DURATION = 5 * 60 * 1000;
 
 
@@ -23,6 +23,20 @@ function escapeHTML(value) {
         "'": "&#039;"
     })[character]);
 }
+
+
+// Use the same stock calculation throughout the website.
+function getAvailableStock(product) {
+    const quantity = product?.quantity_available;
+
+    if (quantity !== undefined && quantity !== null && quantity !== "") {
+        return Math.max(0, Number(quantity) || 0);
+    }
+
+    return Math.max(0, Number(product?.stock_quantity) || 0);
+}
+
+window.getAvailableStock = getAvailableStock;
 
 
 function getCart() {
@@ -46,7 +60,6 @@ function saveCart(cart) {
 // =====================================
 
 function updateCartCount() {
-
     const cart = getCart();
 
     const totalItems = cart.reduce(
@@ -66,7 +79,6 @@ function updateCartCount() {
 // =====================================
 
 function addToCart(productId) {
-
     const product = window.catalogProducts?.find(
         item => Number(item.id) === Number(productId)
     );
@@ -76,10 +88,7 @@ function addToCart(productId) {
         return;
     }
 
-    const availableStock = Math.max(
-        0,
-        Number(product.quantity_available) || 0
-    );
+    const availableStock = getAvailableStock(product);
 
     if (availableStock <= 0) {
         alert("Sorry, this product is currently out of stock.");
@@ -119,8 +128,6 @@ function addToCart(productId) {
     alert(product.name + " added to your cart!");
 }
 
-
-// Make the function available to product buttons
 window.addToCart = addToCart;
 
 
@@ -129,7 +136,6 @@ window.addToCart = addToCart;
 // =====================================
 
 function getImagePath(image) {
-
     if (!image) {
         return "";
     }
@@ -147,13 +153,14 @@ function getImagePath(image) {
     return prefix + image.replace(/^\/+/, "");
 }
 
+window.getImagePath = getImagePath;
+
 
 // =====================================
 // PRODUCT CARD
 // =====================================
 
 function productCard(product) {
-
     const id = Number(product.id);
 
     const name = escapeHTML(product.name);
@@ -175,14 +182,10 @@ function productCard(product) {
         ? "UGX " + numericPrice.toLocaleString("en-UG")
         : "";
 
-    // Read available quantity from the inventory API
-    const stock = Math.max(
-        0,
-        Number(product.quantity_available) || 0
-    );
+    const stock = getAvailableStock(product);
 
     const stockLabel = stock > 0
-        ? `<span class="badge bg-success">In Stock: ${stock} units</span>`
+        ? `<span class="badge bg-success">In Stock: ${stock} available</span>`
         : `<span class="badge bg-danger">Out of Stock</span>`;
 
     const message = encodeURIComponent(
@@ -267,7 +270,6 @@ function productCard(product) {
 
 async function getCatalogueProducts() {
 
-    // Reuse products already loaded on this page
     if (
         Array.isArray(window.catalogProducts) &&
         window.catalogProducts.length
@@ -275,9 +277,7 @@ async function getCatalogueProducts() {
         return window.catalogProducts;
     }
 
-    // Check session storage
     try {
-
         const cachedCatalogue = JSON.parse(
             sessionStorage.getItem(CATALOGUE_CACHE_KEY)
         );
@@ -287,17 +287,14 @@ async function getCatalogueProducts() {
             Date.now() - Number(cachedCatalogue.cachedAt || 0) < CATALOGUE_CACHE_DURATION &&
             Array.isArray(cachedCatalogue.products)
         ) {
-
             window.catalogProducts = cachedCatalogue.products;
-
             return cachedCatalogue.products;
         }
 
     } catch (error) {
-        // Continue to database if cache is unavailable.
+        // Continue to database.
     }
 
-    // Fetch products from the live database API
     const response = await fetch("/api/catalog", {
         headers: {
             Accept: "application/json"
@@ -316,7 +313,6 @@ async function getCatalogueProducts() {
     }
 
     if (!response.ok) {
-
         const message = data?.message
             ? String(data.message)
             : "Unable to retrieve products.";
@@ -334,158 +330,107 @@ async function getCatalogueProducts() {
 
     window.catalogProducts = data.products;
 
-    // Save catalogue for five minutes
     try {
-
         sessionStorage.setItem(CATALOGUE_CACHE_KEY, JSON.stringify({
             cachedAt: Date.now(),
             products: data.products
         }));
-
     } catch (error) {
-        // Catalogue still works if storage is unavailable.
+        // Catalogue still works without storage.
     }
 
     return data.products;
 }
 
+window.getCatalogueProducts = getCatalogueProducts;
+
 
 // =====================================
-// LOAD PRODUCTS FROM TIDB
+// LOAD PRODUCTS FROM DATABASE
 // =====================================
 
 async function loadCatalogue() {
-
     const categoryGrid = document.getElementById("categoryProducts");
     const shopGrid = document.getElementById("shopProducts");
 
-    // No need to render catalogue on unrelated pages
     if (!categoryGrid && !shopGrid) {
         updateCartCount();
         return;
     }
 
     try {
+        const loadingHTML = `
+            <div class="col-12 text-center py-5">
+                <div class="spinner-border text-primary"></div>
+                <p class="mt-3">Loading products...</p>
+            </div>
+        `;
 
-        if (categoryGrid) {
-            categoryGrid.innerHTML = `
-                <div class="col-12 text-center py-5">
-                    <div class="spinner-border text-primary"></div>
-                    <p class="mt-3">Loading products...</p>
-                </div>
-            `;
-        }
-
-        if (shopGrid) {
-            shopGrid.innerHTML = `
-                <div class="col-12 text-center py-5">
-                    <div class="spinner-border text-primary"></div>
-                    <p class="mt-3">Loading products...</p>
-                </div>
-            `;
-        }
+        if (categoryGrid) categoryGrid.innerHTML = loadingHTML;
+        if (shopGrid) shopGrid.innerHTML = loadingHTML;
 
         const products = await getCatalogueProducts();
 
-        // =====================================
         // INDIVIDUAL CATEGORY PAGE
-        // =====================================
-
         if (categoryGrid) {
-
             const categoryId = Number(categoryGrid.dataset.categoryId);
 
             if (!Number.isInteger(categoryId) || categoryId <= 0) {
-
                 categoryGrid.innerHTML = `
                     <div class="col-12 text-center py-5">
                         <p>Category ID is missing or invalid.</p>
                     </div>
                 `;
-
             } else {
+                const categoryProducts = products.filter(product =>
+                    Number(product.category_id) === categoryId &&
+                    String(product.status || "").toLowerCase() === "active"
+                );
 
-                const categoryProducts = products.filter(product => {
-
-                    return (
-                        Number(product.category_id) === categoryId &&
-                        String(product.status || "").toLowerCase() === "active"
-                    );
-
-                });
-
-                if (categoryProducts.length === 0) {
-
-                    categoryGrid.innerHTML = `
+                categoryGrid.innerHTML = categoryProducts.length
+                    ? categoryProducts.map(product => productCard(product)).join("")
+                    : `
                         <div class="col-12 text-center py-5">
                             <p>No active products found in this category.</p>
                         </div>
                     `;
-
-                } else {
-
-                    categoryGrid.innerHTML = categoryProducts
-                        .map(product => productCard(product))
-                        .join("");
-
-                }
             }
         }
 
-
-        // =====================================
         // MAIN SHOP PAGE
-        // =====================================
-
         if (shopGrid) {
-
             const categories = {};
 
             products.forEach(product => {
-
                 if (String(product.status || "").toLowerCase() !== "active") {
                     return;
                 }
 
-                const categoryName =
-                    product.category_name || "Other Products";
+                const categoryName = product.category_name || "Other Products";
 
                 if (!categories[categoryName]) {
                     categories[categoryName] = [];
                 }
 
                 categories[categoryName].push(product);
-
             });
 
             shopGrid.innerHTML = Object.entries(categories)
-                .map(([categoryName, categoryProducts]) => {
+                .map(([categoryName, categoryProducts]) => `
+                    <section class="shop-category mb-5">
 
-                    return `
-                        <section class="shop-category mb-5">
+                        <div class="section-heading">
+                            <h2>${escapeHTML(categoryName)}</h2>
+                            <span></span>
+                        </div>
 
-                            <div class="section-heading">
+                        <div class="row g-3">
+                            ${categoryProducts.map(product => productCard(product)).join("")}
+                        </div>
 
-                                <h2>${escapeHTML(categoryName)}</h2>
-
-                                <span></span>
-
-                            </div>
-
-                            <div class="row g-3">
-
-                                ${categoryProducts
-                                    .map(product => productCard(product))
-                                    .join("")}
-
-                            </div>
-
-                        </section>
-                    `;
-
-                })
+                    </section>
+                `)
                 .join("");
-
         }
 
         console.log(
@@ -493,7 +438,6 @@ async function loadCatalogue() {
         );
 
     } catch (error) {
-
         console.error("Catalogue error:", error);
 
         const errorMessage = `
@@ -505,16 +449,9 @@ async function loadCatalogue() {
             </div>
         `;
 
-        if (categoryGrid) {
-            categoryGrid.innerHTML = errorMessage;
-        }
-
-        if (shopGrid) {
-            shopGrid.innerHTML = errorMessage;
-        }
-
+        if (categoryGrid) categoryGrid.innerHTML = errorMessage;
+        if (shopGrid) shopGrid.innerHTML = errorMessage;
     }
-
 }
 
 
@@ -523,13 +460,11 @@ async function loadCatalogue() {
 // =====================================
 
 function initializeProductSearch() {
-
     const toggle = document.getElementById("searchToggle");
     const panel = document.getElementById("productSearchPanel");
     const input = document.getElementById("productSearchInput");
     const results = document.getElementById("productSearchResults");
 
-    // Only activate when the search HTML exists
     if (!toggle || !panel || !input || !results) {
         return;
     }
@@ -537,32 +472,23 @@ function initializeProductSearch() {
     let products = null;
     let loadingProducts = null;
 
-    // Open and close search panel
     toggle.addEventListener("click", async function () {
-
         const isOpening = panel.classList.contains("d-none");
 
         panel.classList.toggle("d-none");
-
         toggle.setAttribute("aria-expanded", String(isOpening));
 
-        if (!isOpening) {
-            return;
-        }
+        if (!isOpening) return;
 
         input.focus();
 
-        if (products) {
-            return;
-        }
+        if (products) return;
 
         results.innerHTML = `
             <p class="search-hint">Loading products...</p>
         `;
 
         try {
-
-            // Prevent multiple simultaneous catalogue requests
             if (!loadingProducts) {
                 loadingProducts = getCatalogueProducts();
             }
@@ -574,46 +500,34 @@ function initializeProductSearch() {
             `;
 
         } catch (error) {
-
             console.error("Product search error:", error);
 
             results.innerHTML = `
-                <p class="text-danger">
-                    ${escapeHTML(error.message)}
-                </p>
+                <p class="text-danger">${escapeHTML(error.message)}</p>
             `;
 
             loadingProducts = null;
         }
-
     });
 
-
-    // Search as the customer types
     input.addEventListener("input", function () {
-
         const query = input.value.trim().toLowerCase();
 
         if (!query) {
-
             results.innerHTML = `
                 <p class="search-hint">Type a product name to search.</p>
             `;
-
             return;
         }
 
         if (!products) {
-
             results.innerHTML = `
                 <p class="search-hint">Please wait while products load.</p>
             `;
-
             return;
         }
 
         const matches = products.filter(product => {
-
             if (String(product.status || "").toLowerCase() !== "active") {
                 return false;
             }
@@ -627,30 +541,21 @@ function initializeProductSearch() {
             return searchableText.includes(query);
         });
 
-
         if (matches.length === 0) {
-
             results.innerHTML = `
                 <p class="search-hint">No matching products found.</p>
             `;
-
             return;
         }
 
-
-        // Show up to 10 matching products
         results.innerHTML = matches.slice(0, 10).map(product => {
-
             const price = Number(product.price || 0);
 
             const priceText = Number.isFinite(price) && price > 0
                 ? "UGX " + price.toLocaleString("en-UG")
                 : "Contact us for price";
 
-            const stock = Math.max(
-                0,
-                Number(product.quantity_available) || 0
-            );
+            const stock = getAvailableStock(product);
 
             const stockText = stock > 0
                 ? `${stock} units available`
@@ -661,64 +566,40 @@ function initializeProductSearch() {
 
             return `
                 <a class="search-result-item" href="${link}">
-
                     <span class="search-result-details">
-
-                        <strong>
-                            ${escapeHTML(product.name)}
-                        </strong>
-
+                        <strong>${escapeHTML(product.name)}</strong>
                         <small>
                             ${escapeHTML(product.category_name || "")}
                             · ${escapeHTML(stockText)}
                         </small>
-
                     </span>
 
                     <span class="search-result-price">
                         ${escapeHTML(priceText)}
                     </span>
-
                 </a>
             `;
-
         }).join("");
-
     });
 
-
-    // Close search when Escape is pressed
     input.addEventListener("keydown", function (event) {
-
         if (event.key === "Escape") {
-
             panel.classList.add("d-none");
-
             toggle.setAttribute("aria-expanded", "false");
-
             input.value = "";
-
             results.innerHTML = "";
         }
-
     });
 
-
-    // Close search when clicking outside the search area
     document.addEventListener("click", function (event) {
-
         if (
             !panel.contains(event.target) &&
             !toggle.contains(event.target)
         ) {
-
             panel.classList.add("d-none");
-
             toggle.setAttribute("aria-expanded", "false");
         }
-
     });
-
 }
 
 
@@ -727,11 +608,7 @@ function initializeProductSearch() {
 // =====================================
 
 document.addEventListener("DOMContentLoaded", function () {
-
     updateCartCount();
-
     loadCatalogue();
-
     initializeProductSearch();
-
 });

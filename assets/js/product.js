@@ -1,9 +1,30 @@
 
 // =====================================
 // 2M NUTRITION - CUSTOMER PRODUCT DETAILS
+// LIVE INVENTORY + WORKING ADD TO CART
 // =====================================
 
 document.addEventListener("DOMContentLoaded", loadProductDetails);
+
+
+// =====================================
+// STOCK CALCULATION
+// =====================================
+
+function getProductStock(product) {
+    const quantity = product?.quantity_available;
+
+    if (quantity !== undefined && quantity !== null && quantity !== "") {
+        return Math.max(0, Number(quantity) || 0);
+    }
+
+    return Math.max(0, Number(product?.stock_quantity) || 0);
+}
+
+
+// =====================================
+// LOAD PRODUCT DETAILS
+// =====================================
 
 async function loadProductDetails() {
     const container = document.getElementById("productDetail");
@@ -28,7 +49,9 @@ async function loadProductDetails() {
         const response = await fetch(
             "/api/catalog?slug=" + encodeURIComponent(slug),
             {
-                headers: { Accept: "application/json" },
+                headers: {
+                    Accept: "application/json"
+                },
                 cache: "no-store"
             }
         );
@@ -45,7 +68,7 @@ async function loadProductDetails() {
 
         const product = data.products[0];
 
-        // Make the selected product available to the existing cart.
+        // Make this product available to the shared cart function.
         window.catalogProducts = [product];
 
         displayProductDetails(product, container);
@@ -65,7 +88,11 @@ async function loadProductDetails() {
     }
 }
 
+
+// =====================================
 // ESCAPE PRODUCT TEXT
+// =====================================
+
 function escapeProductHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, character => ({
         "&": "&amp;",
@@ -76,22 +103,28 @@ function escapeProductHTML(value) {
     })[character]);
 }
 
+
+// =====================================
 // FORMAT PRICE
+// =====================================
+
 function formatProductPrice(price) {
     return "UGX " + Number(price || 0).toLocaleString("en-UG");
 }
 
-// DISPLAY PRODUCT
-function displayProductDetails(product, container) {
 
+// =====================================
+// DISPLAY PRODUCT
+// =====================================
+
+function displayProductDetails(product, container) {
     const name = escapeProductHTML(product.name);
+
     const description = escapeProductHTML(
         product.description || "Quality nutrition products from 2M Nutrition."
     );
 
-    const stock = Number(
-        product.quantity_available ?? product.stock_quantity ?? 0
-    );
+    const stock = getProductStock(product);
 
     const image = typeof getImagePath === "function"
         ? getImagePath(product.image)
@@ -155,7 +188,7 @@ function displayProductDetails(product, container) {
                         ${stock <= 0 ? "disabled" : ""}
                     >
                         <i class="bi bi-cart-plus"></i>
-                        Add to Cart
+                        ${stock <= 0 ? "Out of Stock" : "Add to Cart"}
                     </button>
 
                     <a href="shop.html" class="btn btn-outline-secondary btn-lg">
@@ -184,13 +217,11 @@ function displayProductDetails(product, container) {
 
     if (addButton && stock > 0) {
         addButton.addEventListener("click", function () {
-
-            if (typeof addToCart === "function") {
-                addToCart(product.id);
+            if (typeof window.addToCart === "function") {
+                window.addToCart(product.id);
             } else {
                 alert("Cart is currently unavailable. Please refresh the page.");
             }
-
         });
     }
 }
