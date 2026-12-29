@@ -1,327 +1,196 @@
 
-import db from "./db.js";
-import jwt from "jsonwebtoken";
+// =====================================
+// 2M NUTRITION - CUSTOMER PRODUCT DETAILS
+// =====================================
 
-function slugify(value) {
-    return String(value || "")
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
-}
+document.addEventListener("DOMContentLoaded", loadProductDetails);
 
-function getToken(req) {
-    const cookies = (req.headers.cookie || "").split(";");
+async function loadProductDetails() {
+    const container = document.getElementById("productDetail");
 
-    for (const cookie of cookies) {
-        const [key, ...value] = cookie.trim().split("=");
-
-        if (key === "admin_token") {
-            return value.join("=");
-        }
-    }
-
-    return null;
-}
-
-async function verifyAdmin(req) {
-    const token = getToken(req);
-
-    if (!token || !process.env.JWT_SECRET) {
-        return null;
-    }
+    if (!container) return;
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const params = new URLSearchParams(window.location.search);
+        const slug = params.get("slug");
 
-        const [admins] = await db.execute(
-            `SELECT id, role, status
-             FROM admins
-             WHERE id = ?
-             LIMIT 1`,
-            [decoded.id]
+        if (!slug) {
+            throw new Error("No product was selected.");
+        }
+
+        container.innerHTML = `
+            <div class="text-center py-5">
+                <div class="spinner-border text-primary"></div>
+                <p class="mt-3">Loading product...</p>
+            </div>
+        `;
+
+        const response = await fetch(
+            "/api/catalog?slug=" + encodeURIComponent(slug),
+            {
+                headers: { Accept: "application/json" },
+                cache: "no-store"
+            }
         );
 
-        if (!admins.length || admins[0].status !== "active") {
-            return null;
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to load product.");
         }
 
-        return admins[0];
-    } catch {
-        return null;
-    }
-}
-
-function validateProduct(body) {
-    if (!body.name || !String(body.name).trim()) {
-        return "Product name is required.";
-    }
-
-    if (!Number.isInteger(Number(body.category_id)) || Number(body.category_id) <= 0) {
-        return "A valid category is required.";
-    }
-
-    if (
-        body.price === undefined ||
-        body.price === null ||
-        body.price === "" ||
-        !Number.isFinite(Number(body.price)) ||
-        Number(body.price) < 0
-    ) {
-        return "Enter a valid product price.";
-    }
-
-    if (
-        body.stock_quantity === undefined ||
-        body.stock_quantity === null ||
-        body.stock_quantity === "" ||
-        !Number.isInteger(Number(body.stock_quantity)) ||
-        Number(body.stock_quantity) < 0
-    ) {
-        return "Enter a valid stock quantity.";
-    }
-
-    if (!["active", "inactive"].includes(body.status || "active")) {
-        return "Invalid product status.";
-    }
-
-    return null;
-}
-
-async function categoryExists(categoryId) {
-    const [categories] = await db.execute(
-        "SELECT id FROM categories WHERE id = ? LIMIT 1",
-        [categoryId]
-    );
-
-    return categories.length > 0;
-}
-
-export default async function handler(req, res) {
-    res.setHeader("Cache-Control", "no-store");
-
-    const admin = await verifyAdmin(req);
-
-    if (!admin) {
-        return res.status(401).json({
-            success: false,
-            message: "Authentication required. Please sign in again."
-        });
-    }
-
-    try {
-        // GET PRODUCTS
-        if (req.method === "GET") {
-            const [products] = await db.query(`
-                SELECT
-                    p.id,
-                    p.category_id,
-                    p.name,
-                    p.slug,
-                    p.description,
-                    p.price,
-                    p.image,
-                    p.stock_quantity,
-                    p.status,
-                    c.name AS category_name
-                FROM products p
-                LEFT JOIN categories c
-                    ON p.category_id = c.id
-                ORDER BY p.id ASC
-            `);
-
-            return res.status(200).json({
-                success: true,
-                count: products.length,
-                products
-            });
+        if (!Array.isArray(data.products) || data.products.length === 0) {
+            throw new Error("This product could not be found.");
         }
 
-        // ADD PRODUCT
-        if (req.method === "POST") {
-            const body = req.body || {};
-            const validationError = validateProduct(body);
+        const product = data.products[0];
 
-            if (validationError) {
-                return res.status(400).json({
-                    success: false,
-                    message: validationError
-                });
-            }
+        // Make the selected product available to the existing cart.
+        window.catalogProducts = [product];
 
-            const categoryId = Number(body.category_id);
-
-            if (!(await categoryExists(categoryId))) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Selected category does not exist."
-                });
-            }
-
-            const name = String(body.name).trim();
-            const slug = `${slugify(name)}-${Date.now()}`;
-
-            const [result] = await db.execute(
-                `INSERT INTO products
-                (
-                    category_id,
-                    name,
-                    slug,
-                    description,
-                    price,
-                    image,
-                    stock_quantity,
-                    status
-                )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-                [
-                    categoryId,
-                    name,
-                    slug,
-                    String(body.description || "").trim(),
-                    Number(body.price),
-                    String(body.image || "").trim(),
-                    Number(body.stock_quantity),
-                    body.status || "active"
-                ]
-            );
-
-            return res.status(201).json({
-                success: true,
-                message: "Product added successfully.",
-                productId: result.insertId
-            });
-        }
-
-        // UPDATE PRODUCT
-        if (req.method === "PUT") {
-            const body = req.body || {};
-            const id = Number(body.id);
-
-            if (!Number.isInteger(id) || id <= 0) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Valid product ID is required."
-                });
-            }
-
-            const validationError = validateProduct(body);
-
-            if (validationError) {
-                return res.status(400).json({
-                    success: false,
-                    message: validationError
-                });
-            }
-
-            const categoryId = Number(body.category_id);
-
-            if (!(await categoryExists(categoryId))) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Selected category does not exist."
-                });
-            }
-
-            const name = String(body.name).trim();
-            const slug = `${slugify(name)}-${id}`;
-
-            const [result] = await db.execute(
-                `UPDATE products
-                 SET
-                    category_id = ?,
-                    name = ?,
-                    slug = ?,
-                    description = ?,
-                    price = ?,
-                    image = ?,
-                    stock_quantity = ?,
-                    status = ?
-                 WHERE id = ?`,
-                [
-                    categoryId,
-                    name,
-                    slug,
-                    String(body.description || "").trim(),
-                    Number(body.price),
-                    String(body.image || "").trim(),
-                    Number(body.stock_quantity),
-                    body.status || "active",
-                    id
-                ]
-            );
-
-            if (result.affectedRows === 0) {
-                const [existing] = await db.execute(
-                    "SELECT id FROM products WHERE id = ? LIMIT 1",
-                    [id]
-                );
-
-                if (!existing.length) {
-                    return res.status(404).json({
-                        success: false,
-                        message: "Product not found."
-                    });
-                }
-            }
-
-            return res.status(200).json({
-                success: true,
-                message: "Product updated successfully."
-            });
-        }
-
-        // SOFT DELETE: DEACTIVATE PRODUCT
-        if (req.method === "DELETE") {
-            const id = Number((req.body || {}).id);
-
-            if (!Number.isInteger(id) || id <= 0) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Valid product ID is required."
-                });
-            }
-
-            const [result] = await db.execute(
-                `UPDATE products
-                 SET status = 'inactive'
-                 WHERE id = ?`,
-                [id]
-            );
-
-            if (result.affectedRows === 0) {
-                const [existing] = await db.execute(
-                    "SELECT id FROM products WHERE id = ? LIMIT 1",
-                    [id]
-                );
-
-                if (!existing.length) {
-                    return res.status(404).json({
-                        success: false,
-                        message: "Product not found."
-                    });
-                }
-            }
-
-            return res.status(200).json({
-                success: true,
-                message: "Product deactivated successfully."
-            });
-        }
-
-        res.setHeader("Allow", "GET, POST, PUT, DELETE");
-
-        return res.status(405).json({
-            success: false,
-            message: "Method not allowed."
-        });
+        displayProductDetails(product, container);
 
     } catch (error) {
-        console.error("Products API error:", error);
+        console.error("Product loading error:", error);
 
-        return res.status(500).json({
-            success: false,
-            message: "Unable to process product request."
+        container.innerHTML = `
+            <div class="alert alert-warning text-center py-4">
+                <h4>Product unavailable</h4>
+                <p>${escapeProductHTML(error.message)}</p>
+                <a href="shop.html" class="btn btn-primary">
+                    Return to Shop
+                </a>
+            </div>
+        `;
+    }
+}
+
+// ESCAPE PRODUCT TEXT
+function escapeProductHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+// FORMAT PRICE
+function formatProductPrice(price) {
+    return "UGX " + Number(price || 0).toLocaleString("en-UG");
+}
+
+// DISPLAY PRODUCT
+function displayProductDetails(product, container) {
+
+    const name = escapeProductHTML(product.name);
+    const description = escapeProductHTML(
+        product.description || "Quality nutrition products from 2M Nutrition."
+    );
+
+    const stock = Number(
+        product.quantity_available ?? product.stock_quantity ?? 0
+    );
+
+    const image = typeof getImagePath === "function"
+        ? getImagePath(product.image)
+        : "../" + String(product.image || "").replace(/^\/+/, "");
+
+    const hasImage = Boolean(product.image);
+
+    const stockHTML = stock > 0
+        ? `<span class="badge bg-success">In Stock: ${stock} available</span>`
+        : `<span class="badge bg-danger">Out of Stock</span>`;
+
+    container.innerHTML = `
+        <div class="row g-5 align-items-start">
+
+            <div class="col-lg-6">
+                <div class="product-detail-image text-center">
+                    ${
+                        hasImage
+                            ? `<img
+                                src="${escapeProductHTML(image)}"
+                                alt="${name}"
+                                class="img-fluid rounded"
+                                style="max-height:500px; object-fit:contain;"
+                                onerror="this.style.display='none';"
+                            >`
+                            : `<div class="py-5 bg-light rounded">
+                                <i class="bi bi-box-seam display-1 text-secondary"></i>
+                                <p class="mt-3">Product image unavailable</p>
+                            </div>`
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+
+                <p class="text-muted mb-2">
+                    ${escapeProductHTML(product.category_name || "2M Nutrition")}
+                </p>
+
+                <h1 class="fw-bold mb-3">${name}</h1>
+
+                <h3 class="text-primary fw-bold mb-4">
+                    ${formatProductPrice(product.price)}
+                </h3>
+
+                <div class="mb-4">
+                    ${stockHTML}
+                </div>
+
+                <div class="product-description mb-4">
+                    <h5>Product Description</h5>
+                    <p>${description}</p>
+                </div>
+
+                <div class="d-flex gap-3 flex-wrap mb-4">
+
+                    <button
+                        type="button"
+                        id="productAddToCart"
+                        class="btn btn-primary btn-lg"
+                        ${stock <= 0 ? "disabled" : ""}
+                    >
+                        <i class="bi bi-cart-plus"></i>
+                        Add to Cart
+                    </button>
+
+                    <a href="shop.html" class="btn btn-outline-secondary btn-lg">
+                        Continue Shopping
+                    </a>
+
+                </div>
+
+                <div class="border-top pt-3">
+                    <p class="mb-2">
+                        <i class="bi bi-truck text-primary"></i>
+                        Delivery available in Kampala.
+                    </p>
+
+                    <p class="mb-0">
+                        <i class="bi bi-shield-check text-primary"></i>
+                        Shop with 2M Nutrition.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    `;
+
+    const addButton = document.getElementById("productAddToCart");
+
+    if (addButton && stock > 0) {
+        addButton.addEventListener("click", function () {
+
+            if (typeof addToCart === "function") {
+                addToCart(product.id);
+            } else {
+                alert("Cart is currently unavailable. Please refresh the page.");
+            }
+
         });
     }
 }
