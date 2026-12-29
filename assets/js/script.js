@@ -2,11 +2,11 @@
 // =====================================
 // 2M NUTRITION - MAIN WEBSITE SCRIPT
 // DATABASE CONNECTED PRODUCT CATALOGUE
-// CART + PRODUCT SEARCH
+// LIVE INVENTORY + CART + PRODUCT SEARCH
 // =====================================
 
 const CART_KEY = "2m-cart";
-const CATALOGUE_CACHE_KEY = "2m-catalogue";
+const CATALOGUE_CACHE_KEY = "2m-catalogue-v2";
 const CATALOGUE_CACHE_DURATION = 5 * 60 * 1000;
 
 
@@ -76,14 +76,33 @@ function addToCart(productId) {
         return;
     }
 
+    const availableStock = Math.max(
+        0,
+        Number(product.quantity_available) || 0
+    );
+
+    if (availableStock <= 0) {
+        alert("Sorry, this product is currently out of stock.");
+        return;
+    }
+
     const cart = getCart();
 
     const existingItem = cart.find(
         item => Number(item.id) === Number(product.id)
     );
 
+    const currentQuantity = existingItem
+        ? Number(existingItem.quantity || 0)
+        : 0;
+
+    if (currentQuantity >= availableStock) {
+        alert(`Only ${availableStock} units are available in stock.`);
+        return;
+    }
+
     if (existingItem) {
-        existingItem.quantity = Number(existingItem.quantity || 0) + 1;
+        existingItem.quantity = currentQuantity + 1;
     } else {
         cart.push({
             id: Number(product.id),
@@ -156,6 +175,16 @@ function productCard(product) {
         ? "UGX " + numericPrice.toLocaleString("en-UG")
         : "";
 
+    // Read available quantity from the inventory API
+    const stock = Math.max(
+        0,
+        Number(product.quantity_available) || 0
+    );
+
+    const stockLabel = stock > 0
+        ? `<span class="badge bg-success">In Stock: ${stock} units</span>`
+        : `<span class="badge bg-danger">Out of Stock</span>`;
+
     const message = encodeURIComponent(
         `Hello 2M Nutrition, I would like to know the price and availability of ${product.name}.`
     );
@@ -193,6 +222,10 @@ function productCard(product) {
                         ${description}
                     </p>
 
+                    <div class="mb-2">
+                        ${stockLabel}
+                    </div>
+
                     <p class="product-price">${priceLabel}</p>
 
                     <div class="d-grid gap-2">
@@ -201,9 +234,10 @@ function productCard(product) {
                             type="button"
                             class="btn btn-primary"
                             onclick="addToCart(${id})"
+                            ${stock <= 0 ? "disabled" : ""}
                         >
                             <i class="bi bi-cart-plus"></i>
-                            Add to Cart
+                            ${stock <= 0 ? "Out of Stock" : "Add to Cart"}
                         </button>
 
                         <a
@@ -613,6 +647,15 @@ function initializeProductSearch() {
                 ? "UGX " + price.toLocaleString("en-UG")
                 : "Contact us for price";
 
+            const stock = Math.max(
+                0,
+                Number(product.quantity_available) || 0
+            );
+
+            const stockText = stock > 0
+                ? `${stock} units available`
+                : "Out of stock";
+
             const link = "/pages/product.html?slug=" +
                 encodeURIComponent(String(product.slug || ""));
 
@@ -627,6 +670,7 @@ function initializeProductSearch() {
 
                         <small>
                             ${escapeHTML(product.category_name || "")}
+                            · ${escapeHTML(stockText)}
                         </small>
 
                     </span>
