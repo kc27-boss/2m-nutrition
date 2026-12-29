@@ -3,11 +3,15 @@
 // 2M NUTRITION - MAIN WEBSITE SCRIPT
 // DATABASE CONNECTED PRODUCT CATALOGUE
 // LIVE INVENTORY + CART + PRODUCT SEARCH
+// AUTOMATIC STOCK REFRESH
 // =====================================
 
 const CART_KEY = "2m-cart";
 const CATALOGUE_CACHE_KEY = "2m-catalogue-v3";
 const CATALOGUE_CACHE_DURATION = 5 * 60 * 1000;
+const STOCK_REFRESH_INTERVAL = 30 * 1000;
+
+let catalogueRefreshInProgress = false;
 
 
 // =====================================
@@ -268,31 +272,34 @@ function productCard(product) {
 // GET CATALOGUE FROM CACHE OR DATABASE
 // =====================================
 
-async function getCatalogueProducts() {
+async function getCatalogueProducts(forceRefresh = false) {
 
     if (
+        !forceRefresh &&
         Array.isArray(window.catalogProducts) &&
         window.catalogProducts.length
     ) {
         return window.catalogProducts;
     }
 
-    try {
-        const cachedCatalogue = JSON.parse(
-            sessionStorage.getItem(CATALOGUE_CACHE_KEY)
-        );
+    if (!forceRefresh) {
+        try {
+            const cachedCatalogue = JSON.parse(
+                sessionStorage.getItem(CATALOGUE_CACHE_KEY)
+            );
 
-        if (
-            cachedCatalogue &&
-            Date.now() - Number(cachedCatalogue.cachedAt || 0) < CATALOGUE_CACHE_DURATION &&
-            Array.isArray(cachedCatalogue.products)
-        ) {
-            window.catalogProducts = cachedCatalogue.products;
-            return cachedCatalogue.products;
+            if (
+                cachedCatalogue &&
+                Date.now() - Number(cachedCatalogue.cachedAt || 0) < CATALOGUE_CACHE_DURATION &&
+                Array.isArray(cachedCatalogue.products)
+            ) {
+                window.catalogProducts = cachedCatalogue.products;
+                return cachedCatalogue.products;
+            }
+
+        } catch (error) {
+            // Continue to database.
         }
-
-    } catch (error) {
-        // Continue to database.
     }
 
     const response = await fetch("/api/catalog", {
@@ -349,7 +356,7 @@ window.getCatalogueProducts = getCatalogueProducts;
 // LOAD PRODUCTS FROM DATABASE
 // =====================================
 
-async function loadCatalogue() {
+async function loadCatalogue(forceRefresh = false) {
     const categoryGrid = document.getElementById("categoryProducts");
     const shopGrid = document.getElementById("shopProducts");
 
@@ -357,6 +364,12 @@ async function loadCatalogue() {
         updateCartCount();
         return;
     }
+
+    if (catalogueRefreshInProgress) {
+        return;
+    }
+
+    catalogueRefreshInProgress = true;
 
     try {
         const loadingHTML = `
@@ -366,10 +379,13 @@ async function loadCatalogue() {
             </div>
         `;
 
-        if (categoryGrid) categoryGrid.innerHTML = loadingHTML;
-        if (shopGrid) shopGrid.innerHTML = loadingHTML;
+        // Only show the loading screen during the initial load.
+        if (!forceRefresh) {
+            if (categoryGrid) categoryGrid.innerHTML = loadingHTML;
+            if (shopGrid) shopGrid.innerHTML = loadingHTML;
+        }
 
-        const products = await getCatalogueProducts();
+        const products = await getCatalogueProducts(forceRefresh);
 
         // INDIVIDUAL CATEGORY PAGE
         if (categoryGrid) {
@@ -433,12 +449,22 @@ async function loadCatalogue() {
                 .join("");
         }
 
+        // Notify search and other catalogue listeners.
+        window.dispatchEvent(new CustomEvent("catalogueUpdated", {
+            detail: { products }
+        }));
+
         console.log(
             `2M Nutrition: ${products.length} database products loaded.`
         );
 
     } catch (error) {
         console.error("Catalogue error:", error);
+
+        // Do not remove existing products if a background refresh fails.
+        if (forceRefresh) {
+            return;
+        }
 
         const errorMessage = `
             <div class="col-12 text-center py-5">
@@ -451,7 +477,41 @@ async function loadCatalogue() {
 
         if (categoryGrid) categoryGrid.innerHTML = errorMessage;
         if (shopGrid) shopGrid.innerHTML = errorMessage;
+
+    } finally {
+        catalogueRefreshInProgress = false;
     }
+}
+
+
+// =====================================
+// AUTOMATIC STOCK REFRESH
+// =====================================
+
+function initializeStockRefresh() {
+
+    const categoryGrid = document.getElementById("categoryProducts");
+    const shopGrid = document.getElementById("shopProducts");
+
+    // Only run on Shop and category pages.
+    if (!categoryGrid && !shopGrid) {
+        return;
+    }
+
+    console.log("2M Nutrition: Automatic stock refresh enabled.");
+
+    setInterval(function () {
+
+        // Avoid unnecessary requests when the customer changes tabs.
+        if (document.hidden) {
+            return;
+        }
+
+        console.log("2M Nutrition: Checking latest stock...");
+
+        loadCatalogue(true);
+
+    }, STOCK_REFRESH_INTERVAL);
 }
 
 
@@ -471,6 +531,11 @@ function initializeProductSearch() {
 
     let products = null;
     let loadingProducts = null;
+
+    // Keep search results synchronized with refreshed stock.
+    window.addEventListener("catalogueUpdated", function (event) {
+        products = event.detail.products;
+    });
 
     toggle.addEventListener("click", async function () {
         const isOpening = panel.classList.contains("d-none");
@@ -611,4 +676,5 @@ document.addEventListener("DOMContentLoaded", function () {
     updateCartCount();
     loadCatalogue();
     initializeProductSearch();
+    initializeStockRefresh();
 });
