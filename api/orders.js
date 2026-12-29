@@ -27,7 +27,7 @@ export default async function handler(req, res) {
             items
         } = req.body || {};
 
-        // Validate customer details
+        // CUSTOMER DETAILS
         const customer = {
             firstName: String(firstName || "").trim(),
             lastName: String(lastName || "").trim(),
@@ -79,7 +79,7 @@ export default async function handler(req, res) {
             });
         }
 
-        // Validate and combine duplicate product IDs
+        // VALIDATE AND COMBINE PRODUCT QUANTITIES
         const quantities = new Map();
 
         for (const item of items) {
@@ -117,11 +117,11 @@ export default async function handler(req, res) {
         connection = await pool.getConnection();
         await connection.beginTransaction();
 
-        // Lock products and retrieve official database prices
         const placeholders = productIds.map(() => "?").join(",");
 
+        // LOCK PRODUCTS
         const [products] = await connection.execute(
-            `SELECT id, name, price, stock_quantity, status
+            `SELECT id, name, price, status
              FROM products
              WHERE id IN (${placeholders})
              ORDER BY id
@@ -133,10 +133,30 @@ export default async function handler(req, res) {
             throw new Error("One or more products could not be found.");
         }
 
+        // LOCK INVENTORY RECORDS
+        const [inventoryRows] = await connection.execute(
+            `SELECT product_id, quantity_available
+             FROM inventory
+             WHERE product_id IN (${placeholders})
+             ORDER BY product_id
+             FOR UPDATE`,
+            productIds
+        );
+
+        const inventoryMap = new Map(
+            inventoryRows.map(row => [
+                Number(row.product_id),
+                Number(row.quantity_available)
+            ])
+        );
+
+        // VALIDATE STOCK AND CALCULATE TOTAL
         let subtotal = 0;
 
         const orderItems = products.map(product => {
-            const quantity = quantities.get(Number(product.id));
+            const productId = Number(product.id);
+            const quantity = quantities.get(productId);
+            const availableStock = inventoryMap.get(productId);
 
             if (product.status !== "active") {
                 throw new Error(
@@ -144,9 +164,15 @@ export default async function handler(req, res) {
                 );
             }
 
-            if (Number(product.stock_quantity) < quantity) {
+            if (availableStock === undefined) {
                 throw new Error(
-                    `Insufficient stock for ${product.name}. Available quantity: ${product.stock_quantity}.`
+                    `Inventory record missing for ${product.name}. Please contact our team.`
+                );
+            }
+
+            if (availableStock < quantity) {
+                throw new Error(
+                    `Insufficient stock for ${product.name}. Available quantity: ${availableStock}.`
                 );
             }
 
@@ -158,22 +184,24 @@ export default async function handler(req, res) {
                 );
             }
 
-            const itemSubtotal = Math.round(unitPrice * quantity * 100) / 100;
+            const itemSubtotal =
+                Math.round(unitPrice * quantity * 100) / 100;
 
             subtotal += itemSubtotal;
 
             return {
-                productId: Number(product.id),
+                productId,
                 name: product.name,
                 quantity,
                 unitPrice,
-                subtotal: itemSubtotal
+                subtotal: itemSubtotal,
+                newStock: availableStock - quantity
             };
         });
 
         subtotal = Math.round(subtotal * 100) / 100;
 
-        // Find existing customer by email
+        // FIND OR CREATE CUSTOMER
         const [existingCustomers] = await connection.execute(
             `SELECT id
              FROM customers
@@ -226,14 +254,13 @@ export default async function handler(req, res) {
             customerId = customerResult.insertId;
         }
 
-        // Generate unique order number
+        // GENERATE ORDER NUMBER
         const orderNumber =
             "2MN-" +
             Date.now() +
             "-" +
             randomBytes(3).toString("hex").toUpperCase();
 
-        // Delivery fee is awaiting confirmation
         const deliveryFee = 0;
         const total = subtotal;
 
@@ -248,7 +275,7 @@ export default async function handler(req, res) {
             customer.country
         ].join(", ");
 
-        // Create order
+        // CREATE ORDER
         const [orderResult] = await connection.execute(
             `INSERT INTO orders
              (
@@ -278,8 +305,10 @@ export default async function handler(req, res) {
 
         const orderId = orderResult.insertId;
 
-        // Save order items and reserve their stock
+        // SAVE ORDER ITEMS AND DEDUCT INVENTORY
         for (const item of orderItems) {
+
+            // SAVE ORDER ITEM
             await connection.execute(
                 `INSERT INTO order_items
                  (order_id, product_id, quantity, unit_price, subtotal)
@@ -293,18 +322,44 @@ export default async function handler(req, res) {
                 ]
             );
 
-            await connection.execute(
-                `UPDATE products
-                 SET stock_quantity = stock_quantity - ?
-                 WHERE id = ? AND stock_quantity >= ?`,
+            // DEDUCT FROM INVENTORY TABLE
+            const [inventoryUpdate] = await connection.execute(
+                `UPDATE inventory
+                 SET quantity_available = ?
+                 WHERE product_id = ?
+                   AND quantity_available >= ?`,
                 [
-                    item.quantity,
+                    item.newStock,
                     item.productId,
                     item.quantity
                 ]
             );
+
+            if (inventoryUpdate.affectedRows !== 1) {
+                throw new Error(
+                    `Could not update inventory for ${item.name}. Please try again.`
+                );
+            }
+
+            // SYNCHRONIZE PRODUCTS TABLE
+            const [productUpdate] = await connection.execute(
+                `UPDATE products
+                 SET stock_quantity = ?
+                 WHERE id = ?`,
+                [
+                    item.newStock,
+                    item.productId
+                ]
+            );
+
+            if (productUpdate.affectedRows !== 1) {
+                throw new Error(
+                    `Could not synchronize product stock for ${item.name}.`
+                );
+            }
         }
 
+        // SAVE EVERYTHING
         await connection.commit();
 
         return res.status(201).json({
@@ -323,6 +378,7 @@ export default async function handler(req, res) {
         });
 
     } catch (error) {
+
         if (connection) {
             try {
                 await connection.rollback();
@@ -335,12 +391,14 @@ export default async function handler(req, res) {
 
         const message = error.message || "Unable to place your order.";
 
-        const clientError = [
-            "One or more products could not be found.",
-        ].includes(message) ||
-        message.includes("unavailable") ||
-        message.includes("Insufficient stock") ||
-        message.includes("Invalid price");
+        const clientError =
+            message.includes("could not be found") ||
+            message.includes("unavailable") ||
+            message.includes("Insufficient stock") ||
+            message.includes("Invalid price") ||
+            message.includes("Inventory record missing") ||
+            message.includes("Could not update inventory") ||
+            message.includes("Could not synchronize product stock");
 
         return res.status(clientError ? 400 : 500).json({
             success: false,
