@@ -1,4 +1,4 @@
-
+﻿
 document.addEventListener("DOMContentLoaded", function () {
 
     // Always use the correct admin URLs
@@ -104,6 +104,34 @@ document.addEventListener("DOMContentLoaded", function () {
                 return false;
             }
 
+            // =====================================
+            // SUPER ADMIN PAGE PROTECTION
+            // =====================================
+
+            const isSuperAdmin =
+                String(result.admin.role || "").toLowerCase() === "super_admin";
+
+            // Hide Admin Users navigation links from Managers and Staff.
+            document.querySelectorAll('a[href]').forEach(link => {
+                try {
+                    const target = new URL(link.href, window.location.origin);
+
+                    if (target.pathname.toLowerCase().endsWith("/users.html")) {
+                        link.hidden = !isSuperAdmin;
+                    }
+                } catch (error) {
+                    console.warn("Could not check admin navigation link:", error);
+                }
+            });
+
+            // Prevent Managers and Staff from opening the Admin Users page.
+            if (
+                window.location.pathname.toLowerCase().endsWith("/users.html") &&
+                !isSuperAdmin
+            ) {
+                window.location.replace("dashboard.html");
+                return false;
+            }
             const adminName = document.getElementById("adminName");
             const adminRole = document.getElementById("adminRole");
 
@@ -318,7 +346,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 const date = document.createElement("td");
                 date.textContent = order.created_at
                     ? new Date(order.created_at).toLocaleDateString("en-UG")
-                    : "—";
+                    : "â€”";
 
                 row.append(
                     orderNumber,
@@ -388,14 +416,25 @@ document.addEventListener("DOMContentLoaded", function () {
 
     verifyAdmin().then(isAuthenticated => {
 
-        if (isAuthenticated) {
+    if (!isAuthenticated) {
+        return;
+    }
 
-            logoutAdmin();
-            loadDashboardStats();
-            loadRecentOrders();
+    logoutAdmin();
 
-        }
+    // Dashboard-only requests.
+    const isDashboard =
+        document.getElementById("totalProducts") !== null ||
+        document.getElementById("totalOrders") !== null ||
+        document.getElementById("recentOrdersBody") !== null;
 
-    });
+    if (isDashboard) {
+        loadDashboardStats();
+        loadRecentOrders();
+    }
 
 });
+
+});
+
+

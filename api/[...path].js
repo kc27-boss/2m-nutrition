@@ -11,6 +11,7 @@ import customers from "../server/legacy-api/customers.js";
 import inventory from "../server/legacy-api/inventory.js";
 import orders from "../server/legacy-api/orders.js";
 import products from "../server/legacy-api/products.js";
+import adminUsers from "../server/legacy-api/admin-users.js";
 
 const handlers = {
     auth,
@@ -18,6 +19,7 @@ const handlers = {
     logout,
     "dashboard-stats": dashboardStats,
     "recent-orders": recentOrders,
+    "admin-users": adminUsers,
     categories,
     "db-test": dbTest,
     index: apiIndex,
