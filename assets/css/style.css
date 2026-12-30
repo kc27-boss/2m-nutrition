@@ -2807,3 +2807,50 @@ button {
 
 }
 
+
+/* ANNOUNCEMENT BAR WITH SOCIAL ICONS */
+.announcement-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.announcement-content p {
+    margin: 0;
+}
+
+.announcement-socials {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.announcement-socials a {
+    color: inherit;
+    font-size: 16px;
+    text-decoration: none;
+    transition: 0.3s ease;
+}
+
+.announcement-socials a:hover {
+    opacity: 0.75;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .announcement-content {
+        flex-direction: column;
+        justify-content: center;
+        gap: 7px;
+        text-align: center;
+    }
+
+    .announcement-content p {
+        font-size: 11px;
+    }
+
+    .announcement-socials {
+        gap: 18px;
+    }
+}
