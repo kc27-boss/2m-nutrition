@@ -1,5 +1,7 @@
-﻿<!DOCTYPE html>
+﻿
+<!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,240 +12,23 @@
     <link href="css/admin.css" rel="stylesheet">
 
     <style>
+        :root {
+            --report-bg: #f5f7fb;
+            --report-green: #198754;
+            --report-green-dark: #146c43;
+            --report-text: #17231c;
+            --report-muted: #718078;
+            --report-border: #e9edf2;
+            --report-white: #ffffff;
+        }
+
         .reports-page {
-            background: #f5f7fb;
+            background: var(--report-bg);
             min-height: 100vh;
         }
 
-        .reports-content {
-            padding: 28px;
-        }
+        /* MAIN LAYOUT */
 
-        .reports-heading {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-            margin-bottom: 25px;
-        }
-
-        .reports-heading h2 {
-            font-size: 25px;
-            font-weight: 800;
-            color: #17231c;
-            margin-bottom: 5px;
-        }
-
-        .reports-heading p {
-            color: #718078;
-            margin: 0;
-        }
-
-        .report-card {
-            background: #fff;
-            border: 1px solid #e9edf2;
-            border-radius: 14px;
-            padding: 22px;
-            height: 100%;
-            box-shadow: 0 4px 15px rgba(20, 35, 28, 0.035);
-        }
-
-        .report-card-label {
-            color: #718078;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 10px;
-        }
-
-        .report-card-value {
-            color: #17231c;
-            font-size: 25px;
-            font-weight: 800;
-            overflow-wrap: anywhere;
-        }
-
-        .report-card-note {
-            color: #89958e;
-            font-size: 12px;
-            margin-top: 8px;
-        }
-
-        .report-icon {
-            width: 43px;
-            height: 43px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 11px;
-            font-size: 19px;
-            margin-bottom: 16px;
-        }
-
-        .icon-green { background: #eaf5ee; color: #198754; }
-        .icon-orange { background: #fff3df; color: #d88917; }
-        .icon-blue { background: #eaf2ff; color: #3478d4; }
-        .icon-purple { background: #f1eaff; color: #8054c7; }
-        .icon-red { background: #ffecec; color: #d9534f; }
-
-        .report-panel {
-            background: #fff;
-            border: 1px solid #e9edf2;
-            border-radius: 14px;
-            padding: 23px;
-            height: 100%;
-            box-shadow: 0 4px 15px rgba(20, 35, 28, 0.035);
-        }
-
-        .report-panel h5 {
-            font-size: 16px;
-            font-weight: 800;
-            color: #17231c;
-            margin-bottom: 5px;
-        }
-
-        .report-panel .panel-description {
-            font-size: 12px;
-            color: #89958e;
-            margin-bottom: 20px;
-        }
-
-        .report-chart-wrap {
-            position: relative;
-            height: 300px;
-        }
-
-        .report-filter {
-            background: #fff;
-            border: 1px solid #e9edf2;
-            border-radius: 14px;
-            padding: 20px;
-            margin-bottom: 22px;
-        }
-
-        .report-filter label {
-            font-size: 12px;
-            font-weight: 700;
-            color: #526057;
-            margin-bottom: 7px;
-        }
-
-        .report-filter .form-control {
-            min-height: 42px;
-            border-radius: 8px;
-        }
-
-        .report-button {
-            min-height: 42px;
-            border-radius: 8px;
-            font-weight: 700;
-            padding: 8px 16px;
-        }
-
-        .report-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .report-table th {
-            color: #718078;
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: .04em;
-            padding: 12px 10px;
-            border-bottom: 1px solid #edf0f2;
-            white-space: nowrap;
-        }
-
-        .report-table td {
-            color: #34443a;
-            font-size: 13px;
-            padding: 14px 10px;
-            border-bottom: 1px solid #f0f2f4;
-        }
-
-        .report-table tr:last-child td {
-            border-bottom: none;
-        }
-
-        .report-table .amount {
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .report-status-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            padding: 11px 0;
-            border-bottom: 1px solid #f0f2f4;
-            font-size: 13px;
-        }
-
-        .report-status-row:last-child {
-            border-bottom: none;
-        }
-
-        .report-status-name {
-            color: #526057;
-            text-transform: capitalize;
-        }
-
-        .report-status-count {
-            font-weight: 800;
-            color: #17231c;
-        }
-
-        .report-empty {
-            color: #89958e;
-            text-align: center;
-            padding: 25px 10px;
-            font-size: 13px;
-        }
-
-        .report-message {
-            display: none;
-            margin-bottom: 18px;
-        }
-
-        .report-loading {
-            color: #718078;
-            font-size: 13px;
-            padding: 20px 0;
-        }
-
-        @media (max-width: 768px) {
-            .reports-content {
-                padding: 18px 13px;
-            }
-
-            .report-card {
-                padding: 18px;
-            }
-
-            .report-card-value {
-                font-size: 21px;
-            }
-
-            .report-panel {
-                padding: 17px;
-            }
-
-            .report-chart-wrap {
-                height: 250px;
-            }
-
-            .report-table {
-                min-width: 500px;
-            }
-
-            .report-table-container {
-                overflow-x: auto;
-            }
-        }
-    
-        /* REPORTS PAGE DESKTOP LAYOUT FIX */
         .reports-page .admin-layout {
             display: flex;
             width: 100%;
@@ -269,15 +54,378 @@
             flex: 1;
         }
 
-        .reports-page .reports-content {
-            width: 100%;
-            max-width: 100%;
-            padding: 28px;
-            overflow-x: hidden;
-        }
+        /* TOP BAR */
 
         .reports-page .admin-topbar {
             width: 100%;
+            min-height: 82px;
+            padding: 18px 30px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--report-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .reports-page .admin-topbar h5 {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--report-text);
+            margin: 0 0 4px;
+        }
+
+        .reports-page .admin-topbar small {
+            color: var(--report-muted);
+            font-size: 12px;
+        }
+
+        .reports-page .admin-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .reports-page .admin-user strong {
+            display: block;
+            font-size: 13px;
+            color: var(--report-text);
+        }
+
+        .reports-page .admin-user small {
+            display: block;
+            margin-top: 3px;
+        }
+
+        /* PAGE CONTENT */
+
+        .reports-content {
+            width: 100%;
+            max-width: 100%;
+            padding: 30px;
+            overflow-x: hidden;
+        }
+
+        .reports-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .reports-heading h2 {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--report-text);
+            margin-bottom: 7px;
+            letter-spacing: -0.6px;
+        }
+
+        .reports-heading p {
+            color: var(--report-muted);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        /* BUTTONS */
+
+        .report-button {
+            min-height: 42px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 9px 17px;
+            transition: all 0.2s ease;
+        }
+
+        .report-button:hover {
+            transform: translateY(-1px);
+        }
+
+        .reports-page .btn-success {
+            background-color: var(--report-green);
+            border-color: var(--report-green);
+        }
+
+        .reports-page .btn-success:hover {
+            background-color: var(--report-green-dark);
+            border-color: var(--report-green-dark);
+        }
+
+        /* FILTER PANEL */
+
+        .report-filter {
+            background: var(--report-white);
+            border: 1px solid var(--report-border);
+            border-radius: 15px;
+            padding: 21px;
+            margin-bottom: 24px;
+            box-shadow: 0 3px 12px rgba(20, 35, 28, 0.025);
+        }
+
+        .report-filter label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #526057;
+            margin-bottom: 8px;
+        }
+
+        .report-filter .form-control {
+            min-height: 43px;
+            border: 1px solid #e1e7e3;
+            border-radius: 9px;
+            font-size: 13px;
+            color: var(--report-text);
+        }
+
+        .report-filter .form-control:focus {
+            border-color: var(--report-green);
+            box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.10);
+        }
+
+        /* SUMMARY CARDS */
+
+        .report-card {
+            position: relative;
+            background: var(--report-white);
+            border: 1px solid var(--report-border);
+            border-radius: 15px;
+            padding: 21px;
+            height: 100%;
+            min-height: 175px;
+            box-shadow: 0 3px 12px rgba(20, 35, 28, 0.025);
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+            overflow: hidden;
+        }
+
+        .report-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 23px rgba(20, 35, 28, 0.07);
+        }
+
+        .report-card-label {
+            color: var(--report-muted);
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .report-card-value {
+            color: var(--report-text);
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            overflow-wrap: anywhere;
+            line-height: 1.3;
+        }
+
+        .report-card-note {
+            color: #89958e;
+            font-size: 11px;
+            margin-top: 10px;
+            line-height: 1.5;
+        }
+
+        .report-icon {
+            width: 43px;
+            height: 43px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 19px;
+            margin-bottom: 17px;
+        }
+
+        .icon-green {
+            background: #eaf5ee;
+            color: #198754;
+        }
+
+        .icon-orange {
+            background: #fff3df;
+            color: #d88917;
+        }
+
+        .icon-blue {
+            background: #eaf2ff;
+            color: #3478d4;
+        }
+
+        .icon-purple {
+            background: #f1eaff;
+            color: #8054c7;
+        }
+
+        .icon-red {
+            background: #ffecec;
+            color: #d9534f;
+        }
+
+        /* REPORT PANELS */
+
+        .report-panel {
+            background: var(--report-white);
+            border: 1px solid var(--report-border);
+            border-radius: 15px;
+            padding: 24px;
+            height: 100%;
+            box-shadow: 0 3px 12px rgba(20, 35, 28, 0.025);
+        }
+
+        .report-panel h5 {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--report-text);
+            margin-bottom: 6px;
+        }
+
+        .report-panel .panel-description {
+            font-size: 12px;
+            color: #89958e;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        /* CHART */
+
+        .report-chart-wrap {
+            position: relative;
+            height: 320px;
+            width: 100%;
+        }
+
+        .report-panel [data-chart-period] {
+            min-width: 75px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 7px 13px;
+        }
+
+        /* TABLE */
+
+        .report-table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .report-table th {
+            color: #718078;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            padding: 13px 11px;
+            border-bottom: 1px solid #edf0f2;
+            white-space: nowrap;
+            background: #fafcfb;
+        }
+
+        .report-table td {
+            color: #34443a;
+            font-size: 12px;
+            padding: 15px 11px;
+            border-bottom: 1px solid #f0f2f4;
+            vertical-align: middle;
+        }
+
+        .report-table tbody tr {
+            transition: background 0.2s ease;
+        }
+
+        .report-table tbody tr:hover {
+            background: #f8fbf9;
+        }
+
+        .report-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .report-table .amount {
+            font-weight: 800;
+            white-space: nowrap;
+            color: var(--report-text);
+        }
+
+        /* STATUS BREAKDOWNS */
+
+        .report-status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 0;
+            border-bottom: 1px solid #f0f2f4;
+            font-size: 12px;
+        }
+
+        .report-status-row:last-child {
+            border-bottom: none;
+        }
+
+        .report-status-name {
+            color: #526057;
+            text-transform: capitalize;
+        }
+
+        .report-status-count {
+            font-weight: 800;
+            color: var(--report-text);
+        }
+
+        /* EMPTY AND LOADING STATES */
+
+        .report-empty {
+            color: #89958e;
+            text-align: center;
+            padding: 30px 10px !important;
+            font-size: 12px;
+        }
+
+        .report-loading {
+            color: #718078;
+            font-size: 12px;
+            padding: 22px 0;
+        }
+
+        .report-message {
+            display: none;
+            margin-bottom: 18px;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        /* REPORT NOTES */
+
+        .report-panel .report-status-row strong {
+            color: #34443a;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1100px) {
+            .reports-content {
+                padding: 24px 20px;
+            }
+
+            .report-card {
+                padding: 18px;
+            }
+
+            .report-card-value {
+                font-size: 21px;
+            }
         }
 
         @media (max-width: 900px) {
@@ -290,8 +438,12 @@
                 width: calc(100% - 220px);
             }
 
-            .reports-page .reports-content {
+            .reports-content {
                 padding: 22px 18px;
+            }
+
+            .reports-page .admin-topbar {
+                padding: 17px 20px;
             }
         }
 
@@ -313,363 +465,516 @@
                 width: 100%;
             }
 
-            .reports-page .reports-content {
+            .reports-page .admin-topbar {
+                padding: 16px;
+            }
+
+            .reports-content {
                 padding: 18px 13px;
             }
-        }
 
-</style>
+            .reports-heading {
+                align-items: flex-start;
+            }
+
+            .reports-heading h2 {
+                font-size: 22px;
+            }
+
+            .report-card {
+                min-height: 155px;
+                padding: 17px;
+            }
+
+            .report-card-value {
+                font-size: 20px;
+            }
+
+            .report-panel {
+                padding: 18px;
+            }
+
+            .report-chart-wrap {
+                height: 250px;
+            }
+
+            .report-table {
+                min-width: 500px;
+            }
+
+            .report-filter {
+                padding: 17px;
+            }
+
+            .report-filter .d-flex {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
 
 <body class="dashboard-page reports-page">
 
-<div class="admin-layout">
+    <div class="admin-layout">
 
-    <aside class="admin-sidebar">
-        <div class="sidebar-header">
-            <h4>2M <span>Nutrition</span></h4>
-            <small>Admin Panel</small>
-        </div>
+        <aside class="admin-sidebar">
 
-        <nav class="sidebar-menu">
-            <a href="dashboard.html">
-                <i class="bi bi-grid"></i> Dashboard
-            </a>
-
-            <a href="orders.html">
-                <i class="bi bi-cart"></i> Orders
-            </a>
-
-            <a href="archived-orders.html">
-                <i class="bi bi-archive"></i> Archived Orders
-            </a>
-
-            <a href="products.html">
-                <i class="bi bi-box-seam"></i> Products
-            </a>
-
-            <a href="categories.html">
-                <i class="bi bi-tags"></i> Categories
-            </a>
-
-            <a href="inventory.html">
-                <i class="bi bi-boxes"></i> Inventory
-            </a>
-
-            <a href="customers.html">
-                <i class="bi bi-people"></i> Customers
-            </a>
-
-            <a href="reports.html" class="active">
-                <i class="bi bi-bar-chart-line"></i> Sales & Reports
-            </a>
-
-            <a href="translations.html">
-                <i class="bi bi-translate"></i> Translations
-            </a>
-
-            <a href="users.html">
-                <i class="bi bi-person-gear"></i> Admin Users
-            </a>
-
-            <a href="settings.html">
-                <i class="bi bi-gear"></i> Settings
-            </a>
-        </nav>
-
-        <div class="sidebar-footer">
-            <button type="button" id="logoutButton">
-                <i class="bi bi-box-arrow-left"></i> Logout
-            </button>
-        </div>
-    </aside>
-
-    <main class="dashboard-content">
-
-        <header class="admin-topbar">
-            <div>
-                <h5>Sales & Reports</h5>
-                <small>Store performance and sales overview</small>
+            <div class="sidebar-header">
+                <h4>2M <span>Nutrition</span></h4>
+                <small>Admin Panel</small>
             </div>
 
-            <div class="admin-user">
-                <div>
-                    <strong id="adminName">Administrator</strong>
-                    <small id="adminRole">Admin</small>
-                </div>
-            </div>
-        </header>
+            <nav class="sidebar-menu">
 
-        <section class="reports-content">
+                <a href="dashboard.html">
+                    <i class="bi bi-grid"></i> Dashboard
+                </a>
 
-            <div class="reports-heading">
-                <div>
-                    <h2>Sales & Reports</h2>
-                    <p>Monitor revenue, orders, payments and product performance.</p>
-                </div>
+                <a href="orders.html">
+                    <i class="bi bi-cart"></i> Orders
+                </a>
 
-                <button type="button" class="btn btn-success report-button" id="exportReports">
-                    <i class="bi bi-download"></i> Export CSV
+                <a href="archived-orders.html">
+                    <i class="bi bi-archive"></i> Archived Orders
+                </a>
+
+                <a href="products.html">
+                    <i class="bi bi-box-seam"></i> Products
+                </a>
+
+                <a href="categories.html">
+                    <i class="bi bi-tags"></i> Categories
+                </a>
+
+                <a href="inventory.html">
+                    <i class="bi bi-boxes"></i> Inventory
+                </a>
+
+                <a href="customers.html">
+                    <i class="bi bi-people"></i> Customers
+                </a>
+
+                <a href="reports.html" class="active">
+                    <i class="bi bi-bar-chart-line"></i> Sales & Reports
+                </a>
+
+                <a href="translations.html">
+                    <i class="bi bi-translate"></i> Translations
+                </a>
+
+                <a href="users.html">
+                    <i class="bi bi-person-gear"></i> Admin Users
+                </a>
+
+                <a href="settings.html">
+                    <i class="bi bi-gear"></i> Settings
+                </a>
+
+            </nav>
+
+            <div class="sidebar-footer">
+                <button type="button" id="logoutButton">
+                    <i class="bi bi-box-arrow-left"></i> Logout
                 </button>
             </div>
 
-            <div class="alert alert-danger report-message" id="reportsError"></div>
+        </aside>
 
-            <div class="alert alert-info report-message" id="reportsInfo"></div>
+        <main class="dashboard-content">
 
-            <!-- DATE FILTERS -->
+            <header class="admin-topbar">
 
-            <div class="report-filter">
-                <div class="row align-items-end g-3">
-
-                    <div class="col-md-4">
-                        <label for="startDate">Start date</label>
-                        <input type="date" class="form-control" id="startDate">
-                    </div>
-
-                    <div class="col-md-4">
-                        <label for="endDate">End date</label>
-                        <input type="date" class="form-control" id="endDate">
-                    </div>
-
-                    <div class="col-md-4 d-flex gap-2 flex-wrap">
-                        <button type="button" class="btn btn-success report-button" id="applyFilters">
-                            Apply
-                        </button>
-
-                        <button type="button" class="btn btn-outline-secondary report-button" id="resetFilters">
-                            All time
-                        </button>
-
-                        <button type="button" class="btn btn-outline-secondary report-button" id="refreshReports">
-                            <i class="bi bi-arrow-clockwise"></i>
-                        </button>
-                    </div>
-
+                <div>
+                    <h5>Sales & Reports</h5>
+                    <small>Store performance and sales overview</small>
                 </div>
-            </div>
 
-            <!-- SUMMARY CARDS -->
-
-            <div class="row g-3 mb-4">
-
-                <div class="col-12 col-sm-6 col-xl-3">
-                    <div class="report-card">
-                        <div class="report-icon icon-green">
-                            <i class="bi bi-cash-stack"></i>
-                        </div>
-                        <div class="report-card-label">Revenue Collected</div>
-                        <div class="report-card-value" id="collectedRevenue">UGX 0</div>
-                        <div class="report-card-note">Orders with paid payment status</div>
+                <div class="admin-user">
+                    <div>
+                        <strong id="adminName">Administrator</strong>
+                        <small id="adminRole">Admin</small>
                     </div>
                 </div>
 
-                <div class="col-12 col-sm-6 col-xl-3">
-                    <div class="report-card">
-                        <div class="report-icon icon-orange">
-                            <i class="bi bi-hourglass-split"></i>
-                        </div>
-                        <div class="report-card-label">Outstanding Payments</div>
-                        <div class="report-card-value" id="outstandingPayments">UGX 0</div>
-                        <div class="report-card-note" id="pendingPaymentCount">0 orders awaiting payment</div>
+            </header>
+
+            <section class="reports-content">
+
+                <!-- PAGE HEADING -->
+
+                <div class="reports-heading">
+
+                    <div>
+                        <h2>Sales & Reports</h2>
+                        <p>Monitor revenue, orders, payments and product performance.</p>
                     </div>
+
+                    <button type="button" class="btn btn-success report-button" id="exportReports">
+                        <i class="bi bi-download me-1"></i> Export CSV
+                    </button>
+
                 </div>
 
-                <div class="col-12 col-sm-6 col-xl-3">
-                    <div class="report-card">
-                        <div class="report-icon icon-blue">
-                            <i class="bi bi-cart-check"></i>
+                <div class="alert alert-danger report-message" id="reportsError"></div>
+
+                <div class="alert alert-info report-message" id="reportsInfo"></div>
+
+                <!-- DATE FILTERS -->
+
+                <div class="report-filter">
+
+                    <div class="row align-items-end g-3">
+
+                        <div class="col-md-4">
+
+                            <label for="startDate">Start date</label>
+
+                            <input type="date" class="form-control" id="startDate">
+
                         </div>
-                        <div class="report-card-label">Total Active Orders</div>
-                        <div class="report-card-value" id="totalOrders">0</div>
-                        <div class="report-card-note">Excludes archived orders</div>
+
+                        <div class="col-md-4">
+
+                            <label for="endDate">End date</label>
+
+                            <input type="date" class="form-control" id="endDate">
+
+                        </div>
+
+                        <div class="col-md-4 d-flex gap-2 flex-wrap">
+
+                            <button type="button" class="btn btn-success report-button" id="applyFilters">
+                                Apply
+                            </button>
+
+                            <button type="button" class="btn btn-outline-secondary report-button" id="resetFilters">
+                                All time
+                            </button>
+
+                            <button type="button" class="btn btn-outline-secondary report-button" id="refreshReports"
+                                aria-label="Refresh reports" title="Refresh reports">
+                                <i class="bi bi-arrow-clockwise"></i>
+                            </button>
+
+                        </div>
+
                     </div>
+
                 </div>
 
-                <div class="col-12 col-sm-6 col-xl-3">
-                    <div class="report-card">
-                        <div class="report-icon icon-purple">
-                            <i class="bi bi-receipt"></i>
-                        </div>
-                        <div class="report-card-label">Average Order Value</div>
-                        <div class="report-card-value" id="averageOrderValue">UGX 0</div>
-                        <div class="report-card-note">Average value of all filtered orders</div>
-                    </div>
-                </div>
+                <!-- FIRST ROW OF SUMMARY CARDS -->
 
-            </div>
+                <div class="row g-3 mb-4">
 
-            <div class="row g-3 mb-4">
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="report-card">
 
-                <div class="col-12 col-sm-6 col-xl-3">
-                    <div class="report-card">
-                        <div class="report-icon icon-green">
-                            <i class="bi bi-check-circle"></i>
-                        </div>
-                        <div class="report-card-label">Delivered Orders</div>
-                        <div class="report-card-value" id="deliveredOrders">0</div>
-                        <div class="report-card-note">Orders marked as delivered</div>
-                    </div>
-                </div>
+                            <div class="report-icon icon-green">
+                                <i class="bi bi-cash-stack"></i>
+                            </div>
 
-                <div class="col-12 col-sm-6 col-xl-3">
-                    <div class="report-card">
-                        <div class="report-icon icon-red">
-                            <i class="bi bi-arrow-counterclockwise"></i>
-                        </div>
-                        <div class="report-card-label">Refunded Orders</div>
-                        <div class="report-card-value" id="refundedOrders">0</div>
-                        <div class="report-card-note" id="refundedValue">UGX 0 refunded</div>
-                    </div>
-                </div>
+                            <div class="report-card-label">Revenue Collected</div>
+                            <div class="report-card-value" id="collectedRevenue">UGX 0</div>
+                            <div class="report-card-note">Orders with paid payment status</div>
 
-                <div class="col-12 col-sm-6 col-xl-3">
-                    <div class="report-card">
-                        <div class="report-icon icon-orange">
-                            <i class="bi bi-x-circle"></i>
-                        </div>
-                        <div class="report-card-label">Cancelled Orders</div>
-                        <div class="report-card-value" id="cancelledOrders">0</div>
-                        <div class="report-card-note">Orders marked as cancelled</div>
-                    </div>
-                </div>
-
-                <div class="col-12 col-sm-6 col-xl-3">
-                    <div class="report-card">
-                        <div class="report-icon icon-blue">
-                            <i class="bi bi-wallet2"></i>
-                        </div>
-                        <div class="report-card-label">Total Order Value</div>
-                        <div class="report-card-value" id="totalOrderValue">UGX 0</div>
-                        <div class="report-card-note">Value of all filtered orders</div>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- SALES CHART -->
-
-            <div class="row g-3 mb-4">
-
-                <div class="col-12">
-                    <div class="report-panel">
-                        <h5>Collected Revenue Trend</h5>
-                        <p class="panel-description">
-                            Revenue from paid orders only. Pending payments are not counted as collected revenue.
-                        </p>
-
-                        <div class="d-flex gap-2 flex-wrap mb-3">
-                            <button class="btn btn-sm btn-success" type="button" data-chart-period="daily">Daily</button>
-                            <button class="btn btn-sm btn-outline-success" type="button" data-chart-period="weekly">Weekly</button>
-                            <button class="btn btn-sm btn-outline-success" type="button" data-chart-period="monthly">Monthly</button>
-                        </div>
-
-                        <div class="report-chart-wrap">
-                            <canvas id="revenueChart"></canvas>
                         </div>
                     </div>
-                </div>
 
-            </div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="report-card">
 
-            <!-- PRODUCTS AND BREAKDOWNS -->
+                            <div class="report-icon icon-orange">
+                                <i class="bi bi-hourglass-split"></i>
+                            </div>
 
-            <div class="row g-3 mb-4">
+                            <div class="report-card-label">Outstanding Payments</div>
+                            <div class="report-card-value" id="outstandingPayments">UGX 0</div>
+                            <div class="report-card-note" id="pendingPaymentCount">0 orders awaiting payment</div>
 
-                <div class="col-12 col-xl-7">
-                    <div class="report-panel">
-                        <h5>Top Products</h5>
-                        <p class="panel-description">
-                            Products appearing most often on non-cancelled orders.
-                        </p>
-
-                        <div class="report-table-container">
-                            <table class="report-table">
-                                <thead>
-                                    <tr>
-                                        <th>#</th>
-                                        <th>Product</th>
-                                        <th>Units Ordered</th>
-                                        <th>Order Value</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="topProductsBody">
-                                    <tr><td colspan="4" class="report-empty">Loading products...</td></tr>
-                                </tbody>
-                            </table>
                         </div>
                     </div>
-                </div>
 
-                <div class="col-12 col-xl-5">
-                    <div class="report-panel">
-                        <h5>Order Status Breakdown</h5>
-                        <p class="panel-description">Number of orders in each status.</p>
-                        <div id="orderStatusBreakdown">
-                            <div class="report-loading">Loading...</div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="report-card">
+
+                            <div class="report-icon icon-blue">
+                                <i class="bi bi-cart-check"></i>
+                            </div>
+
+                            <div class="report-card-label">Total Active Orders</div>
+                            <div class="report-card-value" id="totalOrders">0</div>
+                            <div class="report-card-note">Excludes archived orders</div>
+
                         </div>
                     </div>
-                </div>
 
-            </div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="report-card">
 
-            <div class="row g-3 mb-4">
+                            <div class="report-icon icon-purple">
+                                <i class="bi bi-receipt"></i>
+                            </div>
 
-                <div class="col-12 col-xl-6">
-                    <div class="report-panel">
-                        <h5>Payment Status Breakdown</h5>
-                        <p class="panel-description">Track paid, pending, failed and refunded payments.</p>
-                        <div id="paymentStatusBreakdown">
-                            <div class="report-loading">Loading...</div>
+                            <div class="report-card-label">Average Order Value</div>
+                            <div class="report-card-value" id="averageOrderValue">UGX 0</div>
+                            <div class="report-card-note">Average value of all filtered orders</div>
+
                         </div>
                     </div>
+
                 </div>
 
-                <div class="col-12 col-xl-6">
-                    <div class="report-panel">
-                        <h5>Report Notes</h5>
-                        <p class="panel-description">Understand how these figures are calculated.</p>
+                <!-- SECOND ROW OF SUMMARY CARDS -->
 
-                        <div class="report-status-row">
-                            <span class="report-status-name">Revenue collected</span>
-                            <strong>Paid orders only</strong>
-                        </div>
+                <div class="row g-3 mb-4">
 
-                        <div class="report-status-row">
-                            <span class="report-status-name">Outstanding payments</span>
-                            <strong>Pending payments only</strong>
-                        </div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="report-card">
 
-                        <div class="report-status-row">
-                            <span class="report-status-name">Order value</span>
-                            <strong>All active orders</strong>
-                        </div>
+                            <div class="report-icon icon-green">
+                                <i class="bi bi-check-circle"></i>
+                            </div>
 
-                        <div class="report-status-row">
-                            <span class="report-status-name">Top products</span>
-                            <strong>Excludes cancelled orders</strong>
-                        </div>
+                            <div class="report-card-label">Delivered Orders</div>
+                            <div class="report-card-value" id="deliveredOrders">0</div>
+                            <div class="report-card-note">Orders marked as delivered</div>
 
-                        <div class="report-status-row">
-                            <span class="report-status-name">Archived orders</span>
-                            <strong>Excluded</strong>
                         </div>
                     </div>
+
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="report-card">
+
+                            <div class="report-icon icon-red">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </div>
+
+                            <div class="report-card-label">Refunded Orders</div>
+                            <div class="report-card-value" id="refundedOrders">0</div>
+                            <div class="report-card-note" id="refundedValue">UGX 0 refunded</div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="report-card">
+
+                            <div class="report-icon icon-orange">
+                                <i class="bi bi-x-circle"></i>
+                            </div>
+
+                            <div class="report-card-label">Cancelled Orders</div>
+                            <div class="report-card-value" id="cancelledOrders">0</div>
+                            <div class="report-card-note">Orders marked as cancelled</div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="report-card">
+
+                            <div class="report-icon icon-blue">
+                                <i class="bi bi-wallet2"></i>
+                            </div>
+
+                            <div class="report-card-label">Total Order Value</div>
+                            <div class="report-card-value" id="totalOrderValue">UGX 0</div>
+                            <div class="report-card-note">Value of all filtered orders</div>
+
+                        </div>
+                    </div>
+
                 </div>
 
-            </div>
+                <!-- REVENUE CHART -->
 
-        </section>
+                <div class="row g-3 mb-4">
 
-    </main>
+                    <div class="col-12">
 
-</div>
+                        <div class="report-panel">
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="js/admin.js"></script>
-<script src="js/reports.js"></script>
+                            <h5>
+                                <i class="bi bi-graph-up-arrow text-success me-2"></i>
+                                Collected Revenue Trend
+                            </h5>
+
+                            <p class="panel-description">
+                                Revenue from paid orders only. Pending payments are not counted as collected revenue.
+                            </p>
+
+                            <div class="d-flex gap-2 flex-wrap mb-3">
+
+                                <button class="btn btn-sm btn-success" type="button" data-chart-period="daily">
+                                    Daily
+                                </button>
+
+                                <button class="btn btn-sm btn-outline-success" type="button" data-chart-period="weekly">
+                                    Weekly
+                                </button>
+
+                                <button class="btn btn-sm btn-outline-success" type="button" data-chart-period="monthly">
+                                    Monthly
+                                </button>
+
+                            </div>
+
+                            <div class="report-chart-wrap">
+                                <canvas id="revenueChart"></canvas>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- TOP PRODUCTS AND ORDER BREAKDOWN -->
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-12 col-xl-7">
+
+                        <div class="report-panel">
+
+                            <h5>
+                                <i class="bi bi-trophy text-success me-2"></i>
+                                Top Products
+                            </h5>
+
+                            <p class="panel-description">
+                                Products appearing most often on non-cancelled orders.
+                            </p>
+
+                            <div class="report-table-container">
+
+                                <table class="report-table">
+
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Product</th>
+                                            <th>Units Ordered</th>
+                                            <th>Order Value</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody id="topProductsBody">
+                                        <tr>
+                                            <td colspan="4" class="report-empty">Loading products...</td>
+                                        </tr>
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-12 col-xl-5">
+
+                        <div class="report-panel">
+
+                            <h5>
+                                <i class="bi bi-clipboard-data text-success me-2"></i>
+                                Order Status Breakdown
+                            </h5>
+
+                            <p class="panel-description">
+                                Number of orders in each status.
+                            </p>
+
+                            <div id="orderStatusBreakdown">
+                                <div class="report-loading">Loading...</div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- PAYMENT BREAKDOWN AND NOTES -->
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-12 col-xl-6">
+
+                        <div class="report-panel">
+
+                            <h5>
+                                <i class="bi bi-credit-card text-success me-2"></i>
+                                Payment Status Breakdown
+                            </h5>
+
+                            <p class="panel-description">
+                                Track paid, pending, failed and refunded payments.
+                            </p>
+
+                            <div id="paymentStatusBreakdown">
+                                <div class="report-loading">Loading...</div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-12 col-xl-6">
+
+                        <div class="report-panel">
+
+                            <h5>
+                                <i class="bi bi-info-circle text-success me-2"></i>
+                                Report Notes
+                            </h5>
+
+                            <p class="panel-description">
+                                Understand how these figures are calculated.
+                            </p>
+
+                            <div class="report-status-row">
+                                <span class="report-status-name">Revenue collected</span>
+                                <strong>Paid orders only</strong>
+                            </div>
+
+                            <div class="report-status-row">
+                                <span class="report-status-name">Outstanding payments</span>
+                                <strong>Pending payments only</strong>
+                            </div>
+
+                            <div class="report-status-row">
+                                <span class="report-status-name">Order value</span>
+                                <strong>All active orders</strong>
+                            </div>
+
+                            <div class="report-status-row">
+                                <span class="report-status-name">Top products</span>
+                                <strong>Excludes cancelled orders</strong>
+                            </div>
+
+                            <div class="report-status-row">
+                                <span class="report-status-name">Archived orders</span>
+                                <strong>Excluded</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/reports.js"></script>
 
 </body>
 </html>
-
