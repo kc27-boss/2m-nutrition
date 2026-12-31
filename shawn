@@ -1,0 +1,135 @@
+2M Nutrition - project structure and file guide
+===============================================
+
+This is a plain-text guide to the project's files and folders. It explains their purpose; it does not describe credentials or values stored in environment files.
+
+Top-level project
+-----------------
+- index.html: The public customer landing/home page. It contains the hero, navigation, category/product/promotion content and links to public pages.
+- package.json: Node project metadata and commands. It declares dependencies and scripts for local development, build, and admin setup.
+- package-lock.json: Exact npm dependency versions used for reproducible installs.
+- vercel.json: Vercel project settings; currently controls clean URLs and trailing-slash behavior.
+- .gitignore: Lists files/folders Git should ignore, including node_modules, local Vercel state, and environment files.
+- .env: Local environment secrets/configuration, including database variables and JWT_SECRET. It is ignored by Git and should never be committed.
+- .env.example: Template showing environment-variable names/placeholders without real secrets.
+- .env.local: Local Vercel-generated/linked environment or OIDC data; sensitive and should not be committed.
+- shawn: This file. It contains the project guide.
+
+Main folders
+------------
+- api/: Vercel Serverless Function entry points.
+  - catalog.js: Public GET catalogue endpoint; queries active products and category names from TiDB.
+  - [...path].js: Catch-all API router that dispatches routes such as auth, verify, logout, dashboard stats and recent orders to handlers in server/legacy-api.
+- lib/: Shared application modules.
+  - db.js: TiDB/MySQL connection pool using mysql2 and environment variables.
+- server/legacy-api/: Existing handler implementations moved outside api/ to reduce deployed Vercel functions.
+  - auth.js: Admin login POST; validates credentials, bcrypt password and JWT/cookie session.
+  - verify.js: Verifies the admin session cookie and returns the active admin.
+  - logout.js: Clears the admin session cookie.
+  - catalog.js: Preserved catalog handler source.
+  - categories.js: Categories database handler.
+  - dashboard-stats.js: Protected dashboard totals/statistics handler.
+  - recent-orders.js: Protected recent-orders handler.
+  - db-test.js: Tests database connectivity and selected database.
+  - index.js: Basic API index response.
+  - customers.js: Customers route handler.
+  - inventory.js: Inventory route handler.
+  - orders.js: Orders route handler.
+  - products.js: Products route handler.
+  - db.js: Re-export/compatibility link to lib/db.js.
+- pages/: Public customer-facing pages beneath /pages/.
+- admin/: Admin login and management HTML/CSS/JavaScript.
+- assets/: Public shared CSS, JavaScript and images.
+- database/: Database SQL files.
+- scripts/: Local/runtime setup and development utilities.
+- .vercel/: Local Vercel project/link/cache metadata. Sensitive/host-specific and ignored.
+- .vscode/: Local editor/workspace configuration.
+
+Public HTML pages
+-----------------
+- index.html: Main customer landing page.
+- pages/shop.html: Main shop/catalogue page. Loads database catalogue products through JavaScript.
+- pages/cart.html: Shopping cart page for viewing, changing and removing cart items.
+- pages/checkout.html: Checkout/customer, delivery and payment-method form plus order summary.
+- pages/product.html: Product-detail page.
+- pages/about.html: About 2M Nutrition.
+- pages/contact.html: Contact page/details.
+- pages/categories/weight-management.html: Weight Management category page.
+- pages/categories/kids-health.html: Kids Health category page.
+- pages/categories/womens-health.html: Women's Health category page.
+- pages/categories/mens-health.html: Men's Health category page.
+- pages/categories/body-building.html: Body Building Supplements category page.
+- pages/categories/personal-care.html: Personal Care category page.
+- pages/categories/detox-wellness.html: Detox & Wellness category page.
+- pages/categories/organic-beverages.html: Organic Beverages category page.
+
+Shared public JavaScript
+------------------------
+- assets/js/script.js: Main website script. Loads catalogue data from /api/catalog, renders shop/category products, manages part of the cart/catalogue state and updates cart counts.
+- assets/js/cart.js: Dedicated persistent shopping-cart script. Reads/saves 2m-cart in localStorage, renders cart rows, updates quantities/removes items and updates totals/count.
+- assets/js/categories.js: Static/category-specific product catalogue support/rendering used on category-related UI.
+
+Public CSS and images
+---------------------
+- assets/css/style.css: Shared public-site styling: navigation, homepage, shop, products, cart, checkout and responsive layout.
+- assets/images/categories/: Category banner/section images.
+- assets/images/products/: General product/medical images.
+- assets/images/source/categories?*: source-quality category and hero assets (the project also contains assets/images/source/category-*.jpg).
+- assets/images/source/products/: Product source images used by pages/catalogue/seeded image paths.
+- assets/images/source/hero-Bdz5j9dy.jpg: Homepage/source hero image.
+
+Admin HTML pages
+----------------
+- admin/index.html: Admin sign-in page; customer should not use this as a public landing page.
+- admin/dashboard.html: Protected overview; calls session verification and dashboard/recent-order APIs.
+- admin/products.html: Product-management interface.
+- admin/categories.html: Category-management interface.
+- admin/inventory.html: Inventory/stock-management interface.
+- admin/orders.html: Order-management interface.
+- admin/customers.html: Customer-management interface.
+- admin/reports.html: Sales/payment/reporting interface.
+- admin/users.html: Admin-user/role management interface.
+- admin/translations.html: Translation/settings interface.
+- admin/settings.html: Website configuration interface.
+- admin/css/admin.css: Shared admin portal styling.
+- admin/js/admin.js: Admin login, logout, session verification, dashboard stats/recent orders and shared admin UI behavior.
+
+Database and SQL
+----------------
+- database/schema.sql: Currently empty in this checkout; intended for schema definitions if/when maintained.
+- database/seed.sql: Seed/reference SQL for inserting products/categories. It should not be used to recreate or overwrite existing live records without review.
+
+Scripts
+-------
+- scripts/dev-server.js: Local Node HTTP development server for static files and API routes; provides http://localhost:3000 and local dashboard/API behavior.
+- scripts/setup-admin.js: Securely creates/updates the super-admin record using a bcrypt hash from temporary environment variables; it should not hardcode the dashboard password.
+- scripts/create-admin.js: Interactive admin-account creation utility using environment database settings.
+
+Important route and data flow
+-----------------------------
+1. Customer opens index.html.
+2. Public pages load shared CSS/JavaScript.
+3. Shop/category JavaScript requests /api/catalog or uses related catalogue/category logic.
+4. api/catalog.js is the public TiDB-backed catalogue function.
+5. Other /api/* requests are dispatched through api/[...path].js to server/legacy-api handlers.
+6. Cart.js stores selected products in browser localStorage; checkout reads that cart.
+7. Admin login uses /api/auth, session verification uses /api/verify, and protected dashboard calls use the dashboard/recent-order endpoints.
+
+Catalogue correction audit (2026-12-26)
+--------------------------------------
+- The live database contains 96 active product records grouped 12 per the eight categories.
+- The original 2mnutrition.store /shop page currently reports 45 products, not 96, so a one-to-one 96-product correction cannot be inferred safely.
+- The database is seed/synthetic-style catalogue data and 95 of its 96 names did not confidently normalize-match the 45 names exposed on the original shop page.
+- All 96 database prices were zero in the initial audit. No arbitrary prices have been assigned.
+- A confident match was Gold Standard Whey: the original shop displayed USh 300,000 and an existing project image at assets/images/source/products/gold-standard-whey-1777982479221.jpeg was visually identified as matching packaging. Its live database price/image was updated.
+- The remaining 95 products are marked by the storefront for manual review because prices could not be verified or confidently matched to the original 45-product shop catalogue.
+- Storefront cards now show "Price to be confirmed" instead of inventing prices and use a neutral placeholder for missing/broken images.
+- [pages/product.html] is now database-driven via /api/catalog?slug=...
+- Admin products now has Edit/Delete actions and the products API supports PUT/DELETE for authenticated administrators.
+
+Files not summarized individually
+---------------------------------
+- node_modules/: Installed npm packages/dependencies; normally not edited or committed.
+- .git/: Git repository metadata.
+- .vscode/: Editor configuration.
+- Assets images: individual image files are static media; names generally indicate category, product or hero purpose.

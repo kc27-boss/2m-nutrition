@@ -2854,3 +2854,21 @@ button {
         gap: 18px;
     }
 }
+
+/* CONVEYTHIS NAVIGATION POSITION */
+.language-switcher {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1000;
+    min-width: 45px;
+}
+
+/* MOBILE NAVIGATION */
+@media (max-width: 991px) {
+    .language-switcher {
+        justify-content: flex-start;
+        margin: 12px 0;
+    }
+}

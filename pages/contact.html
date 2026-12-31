@@ -62,83 +62,97 @@
     </div>
 </div>
 
-    <!-- NAVIGATION -->
-    <header class="main-header">
-        <nav class="navbar navbar-expand-lg">
-            <div class="container">
+   <!-- NAVIGATION -->
+<header class="main-header">
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
 
-                <!-- LOGO -->
-                <a class="navbar-brand" href="../index.html">
-                    <span class="logo-number">2M</span>
-                    <span class="logo-text">
-                        Nutritional
-                        <strong>Supplements</strong>
-                    </span>
-                </a>
+            <!-- LOGO -->
+            <a class="navbar-brand" href="index.html">
+                <span class="logo-number">2M</span>
+                <span class="logo-text">
+                    Nutritional
+                    <strong>Supplements</strong>
+                </span>
+            </a>
 
-                <!-- MOBILE MENU BUTTON -->
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+            <!-- MOBILE MENU BUTTON -->
+            <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse" data-bs-target="#mainNavigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavigation">
 
                 <!-- NAVIGATION LINKS -->
-                <div class="collapse navbar-collapse" id="mainNavigation">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="index.html">Home</a>
+                    </li>
 
-                    <ul class="navbar-nav mx-auto">
-                        <li class="nav-item">
-                            <a class="nav-link" href="../index.html">Home</a>
-                        </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="pages/shop.html"
+                            role="button" data-bs-toggle="dropdown">Shop</a>
 
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="shop.html" role="button"
-                                data-bs-toggle="dropdown">
-                                Shop
-                            </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="pages/shop.html">All Categories</a></li>
+                            <li><a class="dropdown-item" href="pages/shop.html">Best Sellers</a></li>
+                            <li><a class="dropdown-item" href="pages/categories/weight-management.html">Weight Management</a></li>
+                            <li><a class="dropdown-item" href="pages/categories/kids-health.html">Kids Health</a></li>
+                            <li><a class="dropdown-item" href="pages/categories/womens-health.html">Women's Health</a></li>
+                            <li><a class="dropdown-item" href="pages/categories/mens-health.html">Men's Health</a></li>
+                            <li><a class="dropdown-item" href="pages/categories/body-building.html">Body Building Supplements</a></li>
+                            <li><a class="dropdown-item" href="pages/categories/personal-care.html">Personal Care</a></li>
+                            <li><a class="dropdown-item" href="pages/categories/detox-wellness.html">Detox &amp; Wellness</a></li>
+                            <li><a class="dropdown-item" href="pages/categories/organic-beverages.html">Organic Beverages</a></li>
+                        </ul>
+                    </li>
 
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="shop.html">All Categories</a></li>
-                                <li><a class="dropdown-item" href="shop.html">Best Sellers</a></li>
-                                <li><a class="dropdown-item" href="categories/weight-management.html">Weight Management</a></li>
-                                <li><a class="dropdown-item" href="categories/kids-health.html">Kids Health</a></li>
-                                <li><a class="dropdown-item" href="categories/womens-health.html">Women's Health</a></li>
-                                <li><a class="dropdown-item" href="categories/mens-health.html">Men's Health</a></li>
-                                <li><a class="dropdown-item" href="categories/body-building.html">Body Building Supplements</a></li>
-                                <li><a class="dropdown-item" href="categories/personal-care.html">Personal Care</a></li>
-                                <li><a class="dropdown-item" href="categories/detox-wellness.html">Detox &amp; Wellness</a></li>
-                                <li><a class="dropdown-item" href="categories/organic-beverages.html">Organic Beverages</a></li>
-                            </ul>
-                        </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="pages/about.html">About</a>
+                    </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link" href="about.html">About</a>
-                        </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="pages/contact.html">Contact</a>
+                    </li>
+                </ul>
 
-                        <li class="nav-item">
-                            <a class="nav-link active" href="contact.html">Contact</a>
-                        </li>
-                    </ul>
-
-                    <!-- LANGUAGE SWITCHER PLACEHOLDER -->
-                    <div class="language-switcher" id="language-switcher">
-                        <i class="bi bi-globe"></i>
-
-                    </div>
-
-                    <!-- SEARCH -->
-                    <button class="header-icon" aria-label="Search">
-                        <i class="bi bi-search"></i>
-                    </button>
-
-                    <!-- CART -->
-                    <a class="header-icon cart-icon" href="cart.html" aria-label="Shopping cart">
-                        <i class="bi bi-cart3"></i>
-                        <span class="cart-count">0</span>
-                    </a>
-
+                <!-- CONVEYTHIS LANGUAGE SWITCHER -->
+                <div class="language-switcher ms-lg-3 me-lg-3"
+                    id="language-switcher">
+                    <i class="bi bi-globe"></i>
                 </div>
+
+                <!-- PRODUCT SEARCH -->
+                <button class="header-icon" type="button"
+                    id="searchToggle" aria-label="Search products"
+                    aria-expanded="false">
+                    <i class="bi bi-search"></i>
+                </button>
+
+                <!-- CART -->
+                <a class="header-icon cart-icon" href="pages/cart.html"
+                    aria-label="Shopping cart">
+                    <i class="bi bi-cart3"></i>
+                    <span class="cart-count">0</span>
+                </a>
+
             </div>
-        </nav>
-    </header>
+        </div>
+    </nav>
+
+    <!-- SEARCH PANEL -->
+    <div class="container search-panel d-none" id="productSearchPanel">
+        <input type="search" id="productSearchInput"
+            class="form-control"
+            placeholder="Search our products..."
+            autocomplete="off"
+            aria-label="Search products">
+
+        <div id="productSearchResults" class="search-results"></div>
+    </div>
+</header>
+
 
 
     <!-- CONTACT HERO -->
