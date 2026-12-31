@@ -678,3 +678,59 @@ document.addEventListener("DOMContentLoaded", function () {
     initializeProductSearch();
     initializeStockRefresh();
 });
+// =====================================
+// PERMANENT CONVEYTHIS NAVIGATION FIX
+// =====================================
+
+(function () {
+    function moveConveyThisWidget() {
+        const translator = document.getElementById("conveythis-wrapper");
+        const navSlot = document.getElementById("language-switcher");
+
+        if (!translator || !navSlot) return;
+
+        if (!navSlot.contains(translator)) {
+            navSlot.appendChild(translator);
+        }
+
+        translator.style.position = "relative";
+        translator.style.right = "auto";
+        translator.style.bottom = "auto";
+        translator.style.left = "auto";
+        translator.style.top = "auto";
+        translator.style.width = "auto";
+        translator.style.zIndex = "1000";
+        translator.style.display = "inline-flex";
+
+        const widget = translator.querySelector(".conveythis-widget-main");
+
+        if (widget) {
+            widget.style.position = "relative";
+            widget.style.margin = "0";
+        }
+
+        navSlot.classList.add("conveythis-ready");
+    }
+
+    function initializeConveyThisNavigation() {
+        moveConveyThisWidget();
+
+        const observer = new MutationObserver(function () {
+            moveConveyThisWidget();
+        });
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            initializeConveyThisNavigation
+        );
+    } else {
+        initializeConveyThisNavigation();
+    }
+})();
