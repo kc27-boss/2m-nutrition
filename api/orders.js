@@ -1,13 +1,36 @@
 
 import pool from "../lib/db.js";
-import { randomBytes } from "crypto";
+import { createHash, randomBytes } from "crypto";
+import {
+    createRateLimiter,
+    getRequestIp,
+    setSecurityHeaders
+} from "../lib/security.js";
+
+const checkoutLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    maxAttempts: 20
+});
 
 export default async function handler(req, res) {
+    setSecurityHeaders(res);
+
     if (req.method !== "POST") {
         res.setHeader("Allow", "POST");
         return res.status(405).json({
             success: false,
             message: "Method not allowed."
+        });
+    }
+
+    const ip = getRequestIp(req);
+    const checkoutLimit = checkoutLimiter(ip);
+
+    if (!checkoutLimit.allowed) {
+        res.setHeader("Retry-After", String(checkoutLimit.retryAfterSeconds));
+        return res.status(429).json({
+            success: false,
+            message: "Too many checkout attempts. Please try again later."
         });
     }
 
@@ -49,6 +72,22 @@ export default async function handler(req, res) {
             return res.status(400).json({
                 success: false,
                 message: "Please complete all required customer and delivery details."
+            });
+        }
+
+        if (
+            customer.firstName.length > 100 ||
+            customer.lastName.length > 100 ||
+            customer.email.length > 190 ||
+            customer.phone.length > 30 ||
+            customer.address.length > 500 ||
+            customer.city.length > 100 ||
+            customer.country.length > 100 ||
+            String(orderNotes || "").trim().length > 1000
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "One or more delivery details are too long."
             });
         }
 
@@ -116,6 +155,46 @@ export default async function handler(req, res) {
 
         connection = await pool.getConnection();
         await connection.beginTransaction();
+
+        const idempotencyKey = String(req.headers["idempotency-key"] || "").trim();
+        let orderNumber;
+
+        if (idempotencyKey && idempotencyKey.length <= 128) {
+            const keyHash = createHash("sha256")
+                .update(idempotencyKey)
+                .digest("hex")
+                .slice(0, 24)
+                .toUpperCase();
+            orderNumber = `2MN-I-${keyHash}`;
+
+            const [existingOrders] = await connection.execute(
+                `SELECT id, order_number, subtotal, delivery_fee, total,
+                        payment_method, payment_status, order_status
+                 FROM orders
+                 WHERE order_number = ?
+                 LIMIT 1`,
+                [orderNumber]
+            );
+
+            if (existingOrders.length) {
+                await connection.commit();
+
+                return res.status(200).json({
+                    success: true,
+                    message: "This order was already placed successfully.",
+                    order: {
+                        id: existingOrders[0].id,
+                        orderNumber: existingOrders[0].order_number,
+                        subtotal: Number(existingOrders[0].subtotal),
+                        deliveryFee: Number(existingOrders[0].delivery_fee),
+                        total: Number(existingOrders[0].total),
+                        paymentMethod: existingOrders[0].payment_method,
+                        paymentStatus: existingOrders[0].payment_status,
+                        orderStatus: existingOrders[0].order_status
+                    }
+                });
+            }
+        }
 
         const placeholders = productIds.map(() => "?").join(",");
 
@@ -255,7 +334,7 @@ export default async function handler(req, res) {
         }
 
         // GENERATE ORDER NUMBER
-        const orderNumber =
+        orderNumber ||=
             "2MN-" +
             Date.now() +
             "-" +

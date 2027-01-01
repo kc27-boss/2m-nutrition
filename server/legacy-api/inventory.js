@@ -1,46 +1,14 @@
 
 import pool from "./db.js";
-import jwt from "jsonwebtoken";
+import { requireAdmin } from "../../lib/admin-auth.js";
+import { getRequestIp, setSecurityHeaders } from "../../lib/security.js";
 
 export default async function handler(req, res) {
-    res.setHeader("Cache-Control", "no-store");
+    setSecurityHeaders(res);
     res.setHeader("Allow", "GET, PUT");
 
-    async function authenticateAdmin() {
-        const cookies = (req.headers.cookie || "")
-            .split(";")
-            .reduce((result, cookie) => {
-                const [key, ...value] = cookie.trim().split("=");
-
-                if (key) result[key] = value.join("=");
-
-                return result;
-            }, {});
-
-        const token = cookies.admin_token;
-
-        if (!token || !process.env.JWT_SECRET) return false;
-
-        try {
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-            const [admins] = await pool.execute(
-                `SELECT id, status FROM admins WHERE id = ? LIMIT 1`,
-                [decoded.id]
-            );
-
-            return admins.length > 0 && admins[0].status === "active";
-        } catch {
-            return false;
-        }
-    }
-
-    if (!(await authenticateAdmin())) {
-        return res.status(401).json({
-            success: false,
-            message: "Authentication required."
-        });
-    }
+    const admin = await requireAdmin(req, res);
+    if (!admin) return;
 
     // GET INVENTORY
     if (req.method === "GET") {
@@ -146,7 +114,7 @@ export default async function handler(req, res) {
             );
 
             const [inventoryRows] = await connection.execute(
-                `SELECT reorder_level
+                `SELECT quantity_available, reorder_level
                  FROM inventory
                  WHERE product_id = ?
                  LIMIT 1
@@ -157,6 +125,9 @@ export default async function handler(req, res) {
             const reorderLevel = inventoryRows.length
                 ? Number(inventoryRows[0].reorder_level ?? 5)
                 : 5;
+            const previousStock = inventoryRows.length
+                ? Number(inventoryRows[0].quantity_available)
+                : 0;
 
             await connection.execute(
                 `INSERT INTO inventory
@@ -165,6 +136,31 @@ export default async function handler(req, res) {
                  ON DUPLICATE KEY UPDATE
                     quantity_available = VALUES(quantity_available)`,
                 [id, stock, reorderLevel]
+            );
+
+            const quantityChange = Math.abs(stock - previousStock);
+            await connection.execute(
+                `INSERT INTO stock_movements
+                 (product_id, admin_id, movement_type, quantity, balance_after, reason)
+                 VALUES (?, ?, 'adjustment', ?, ?, ?)`,
+                [
+                    id,
+                    admin.id,
+                    quantityChange,
+                    stock,
+                    `Administrator ${admin.id} adjusted stock from ${previousStock} to ${stock}.`
+                ]
+            );
+
+            await connection.execute(
+                `INSERT INTO activity_logs
+                 (admin_id, action, description, ip_address)
+                 VALUES (?, 'INVENTORY_ADJUSTED', ?, ?)`,
+                [
+                    admin.id,
+                    `Adjusted product ID ${id} from ${previousStock} to ${stock} units.`,
+                    getRequestIp(req)
+                ]
             );
 
             await connection.commit();

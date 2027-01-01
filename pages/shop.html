@@ -248,6 +248,32 @@
     </section>
 
     <div class="container py-5">
+      <div class="shop-toolbar row g-2 mb-4" aria-label="Shop filters">
+        <div class="col-12 col-md-4">
+          <label class="form-label visually-hidden" for="categoryFilter">Filter by category</label>
+          <select id="categoryFilter" class="form-select">
+            <option value="">All categories</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label visually-hidden" for="availabilityFilter">Filter by availability</label>
+          <select id="availabilityFilter" class="form-select">
+            <option value="">All availability</option>
+            <option value="in-stock">In stock</option>
+            <option value="out-of-stock">Out of stock</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label visually-hidden" for="shopSort">Sort products</label>
+          <select id="shopSort" class="form-select">
+            <option value="featured">Featured</option>
+            <option value="name-asc">Name: A to Z</option>
+            <option value="name-desc">Name: Z to A</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+        </div>
+      </div>
       <div id="shopProducts"></div>
     </div>
   </main>

@@ -12,6 +12,9 @@ import inventory from "../server/legacy-api/inventory.js";
 import orders from "../server/legacy-api/orders.js";
 import products from "../server/legacy-api/products.js";
 import adminUsers from "../server/legacy-api/admin-users.js";
+import payments from "../server/legacy-api/payments.js";
+import activityLogs from "../server/legacy-api/activity-logs.js";
+import { setSecurityHeaders } from "../lib/security.js";
 
 const handlers = {
     auth,
@@ -26,10 +29,13 @@ const handlers = {
     customers,
     inventory,
     orders,
-    products
+    products,
+    payments,
+    "activity-logs": activityLogs
 };
 
 export default function handler(req, res) {
+    setSecurityHeaders(res);
     let pathParts = Array.isArray(req.query?.path)
         ? req.query.path
         : typeof req.query?.path === "string"

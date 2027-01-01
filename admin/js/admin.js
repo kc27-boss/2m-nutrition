@@ -271,6 +271,29 @@ document.addEventListener("DOMContentLoaded", function () {
                     "UGX " + Number(stats.revenue).toLocaleString("en-UG");
             }
 
+            const revenueCollected = document.getElementById("revenueCollected");
+            const outstandingPayments = document.getElementById("outstandingPayments");
+            const pendingOrders = document.getElementById("pendingOrders");
+            const completedOrders = document.getElementById("completedOrders");
+
+            if (revenueCollected) {
+                revenueCollected.textContent =
+                    "UGX " + Number(stats.revenueCollected || 0).toLocaleString("en-UG");
+            }
+            if (outstandingPayments) {
+                outstandingPayments.textContent =
+                    "UGX " + Number(stats.outstandingPayments || 0).toLocaleString("en-UG");
+            }
+            if (pendingOrders) {
+                pendingOrders.textContent = Number(stats.pendingOrders || 0).toLocaleString("en-UG");
+            }
+            if (completedOrders) {
+                completedOrders.textContent =
+                    Number(stats.completedOrders || 0).toLocaleString("en-UG") +
+                    " / " +
+                    Number(stats.lowStockProducts || 0).toLocaleString("en-UG");
+            }
+
         } catch (error) {
 
             console.error("Dashboard statistics:", error.message);

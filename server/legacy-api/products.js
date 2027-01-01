@@ -1,57 +1,22 @@
 
 import pool from "./db.js";
-import jwt from "jsonwebtoken";
+import { requireAdmin } from "../../lib/admin-auth.js";
+import { getRequestIp, setSecurityHeaders } from "../../lib/security.js";
 
 export default async function handler(req, res) {
-    res.setHeader("Cache-Control", "no-store");
+    setSecurityHeaders(res);
 
-    // AUTHENTICATE ADMIN
-    async function authenticateAdmin() {
-        const cookies = (req.headers.cookie || "")
-            .split(";")
-            .reduce((result, cookie) => {
-                const [key, ...value] = cookie.trim().split("=");
+    const admin = await requireAdmin(req, res);
+    if (!admin) return;
+    const requestIp = getRequestIp(req);
 
-                if (key) {
-                    result[key] = value.join("=");
-                }
-
-                return result;
-            }, {});
-
-        const token = cookies.admin_token;
-
-        if (!token || !process.env.JWT_SECRET) {
-            return false;
-        }
-
-        try {
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-            const [admins] = await pool.execute(
-                `SELECT id, status
-                 FROM admins
-                 WHERE id = ?
-                 LIMIT 1`,
-                [decoded.id]
-            );
-
-            return admins.length > 0 &&
-                admins[0].status === "active";
-
-        } catch {
-            return false;
-        }
-    }
-
-    // CHECK ADMIN ACCESS
-    const authenticated = await authenticateAdmin();
-
-    if (!authenticated) {
-        return res.status(401).json({
-            success: false,
-            message: "Authentication required."
-        });
+    async function logProductAction(action, description) {
+        await pool.execute(
+            `INSERT INTO activity_logs
+             (admin_id, action, description, ip_address)
+             VALUES (?, ?, ?, ?)`,
+            [admin.id, action, description, requestIp]
+        );
     }
 
     // GET PRODUCTS
@@ -171,7 +136,10 @@ export default async function handler(req, res) {
             );
 
             if (existing.length) {
-                slug += "-" + Date.now();
+                return res.status(409).json({
+                    success: false,
+                    message: "A product with this name already exists."
+                });
             }
 
             const productDescription = description
@@ -209,6 +177,11 @@ export default async function handler(req, res) {
                     stock,
                     productStatus
                 ]
+            );
+
+            await logProductAction(
+                "PRODUCT_CREATED",
+                `Created product "${productName}" (ID ${result.insertId}).`
             );
 
             return res.status(201).json({
@@ -331,6 +304,11 @@ export default async function handler(req, res) {
                 ]
             );
 
+            await logProductAction(
+                "PRODUCT_UPDATED",
+                `Updated product "${name}" (ID ${id}).`
+            );
+
             return res.status(200).json({
                 success: true,
                 message: "Product updated successfully."
@@ -429,6 +407,11 @@ export default async function handler(req, res) {
             }
 
             await connection.commit();
+
+            await logProductAction(
+                "PRODUCT_DELETED",
+                `Deletion completed; deleted IDs: ${deletedIds.join(", ") || "none"}; protected IDs: ${protectedIds.join(", ") || "none"}`
+            );
 
             return res.status(200).json({
                 success: true,

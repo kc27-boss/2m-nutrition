@@ -416,8 +416,51 @@ async function loadCatalogue(forceRefresh = false) {
         // MAIN SHOP PAGE
         if (shopGrid) {
             const categories = {};
+            const categoryFilter = document.getElementById("categoryFilter");
+            const availabilityFilter = document.getElementById("availabilityFilter");
+            const shopSort = document.getElementById("shopSort");
+            const activeProducts = products.filter(product =>
+                String(product.status || "").toLowerCase() === "active"
+            );
 
-            products.forEach(product => {
+            if (categoryFilter && categoryFilter.options.length === 1) {
+                [...new Set(activeProducts
+                    .map(product => product.category_name)
+                    .filter(Boolean))]
+                    .sort((a, b) => a.localeCompare(b))
+                    .forEach(categoryName => {
+                        const option = document.createElement("option");
+                        option.value = categoryName;
+                        option.textContent = categoryName;
+                        categoryFilter.appendChild(option);
+                    });
+            }
+
+            const selectedCategory = categoryFilter?.value || "";
+            const selectedAvailability = availabilityFilter?.value || "";
+            const sortMode = shopSort?.value || "featured";
+
+            let filteredProducts = activeProducts.filter(product => {
+                if (selectedCategory && product.category_name !== selectedCategory) {
+                    return false;
+                }
+
+                const stock = getAvailableStock(product);
+
+                if (selectedAvailability === "in-stock" && stock <= 0) return false;
+                if (selectedAvailability === "out-of-stock" && stock > 0) return false;
+                return true;
+            });
+
+            filteredProducts = [...filteredProducts].sort((a, b) => {
+                if (sortMode === "name-asc") return String(a.name).localeCompare(String(b.name));
+                if (sortMode === "name-desc") return String(b.name).localeCompare(String(a.name));
+                if (sortMode === "price-asc") return Number(a.price || 0) - Number(b.price || 0);
+                if (sortMode === "price-desc") return Number(b.price || 0) - Number(a.price || 0);
+                return Number(a.id) - Number(b.id);
+            });
+
+            filteredProducts.forEach(product => {
                 if (String(product.status || "").toLowerCase() !== "active") {
                     return;
                 }
@@ -667,6 +710,17 @@ function initializeProductSearch() {
     });
 }
 
+function initializeShopFilters() {
+    ["categoryFilter", "availabilityFilter", "shopSort"].forEach(id => {
+        const control = document.getElementById(id);
+        if (!control) return;
+
+        control.addEventListener("change", function () {
+            loadCatalogue(false);
+        });
+    });
+}
+
 
 // =====================================
 // INITIALIZE WEBSITE
@@ -676,6 +730,7 @@ document.addEventListener("DOMContentLoaded", function () {
     updateCartCount();
     loadCatalogue();
     initializeProductSearch();
+    initializeShopFilters();
     initializeStockRefresh();
 });
 // =====================================

@@ -1,48 +1,14 @@
 
 import pool from "./db.js";
-import jwt from "jsonwebtoken";
-
-async function verifyAdmin(req) {
-    const cookies = (req.headers.cookie || "")
-        .split(";")
-        .reduce((result, cookie) => {
-            const [key, ...value] = cookie.trim().split("=");
-
-            if (key) {
-                result[key] = value.join("=");
-            }
-
-            return result;
-        }, {});
-
-    const token = cookies.admin_token;
-
-    if (!token || !process.env.JWT_SECRET) {
-        return false;
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    const [admins] = await pool.execute(
-        "SELECT id, status FROM admins WHERE id = ? LIMIT 1",
-        [decoded.id]
-    );
-
-    return admins.length > 0 && admins[0].status === "active";
-}
+import { requireAdmin } from "../../lib/admin-auth.js";
+import { setSecurityHeaders } from "../../lib/security.js";
 
 export default async function handler(req, res) {
-    res.setHeader("Cache-Control", "no-store");
+    setSecurityHeaders(res);
 
     try {
-        const authenticated = await verifyAdmin(req);
-
-        if (!authenticated) {
-            return res.status(401).json({
-                success: false,
-                message: "Administrator authentication required."
-            });
-        }
+        const admin = await requireAdmin(req, res);
+        if (!admin) return;
 
         if (req.method !== "GET") {
             res.setHeader("Allow", "GET");

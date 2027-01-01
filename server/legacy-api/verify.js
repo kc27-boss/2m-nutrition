@@ -1,10 +1,10 @@
 
-import jwt from "jsonwebtoken";
-import pool from "./db.js";
+import { requireAdmin } from "../../lib/admin-auth.js";
+import { setSecurityHeaders } from "../../lib/security.js";
 
 export default async function handler(req, res) {
 
-    res.setHeader("Cache-Control", "no-store");
+    setSecurityHeaders(res);
 
     if (req.method !== "GET") {
         return res.status(405).json({
@@ -15,50 +15,8 @@ export default async function handler(req, res) {
 
     try {
 
-        const cookies = (req.headers.cookie || "")
-            .split(";")
-            .reduce((result, cookie) => {
-
-                const [key, ...value] = cookie.trim().split("=");
-
-                if (key) {
-                    result[key] = value.join("=");
-                }
-
-                return result;
-
-            }, {});
-
-        const token = cookies.admin_token;
-
-        if (!token || !process.env.JWT_SECRET) {
-            return res.status(401).json({
-                success: false,
-                message: "Authentication required."
-            });
-        }
-
-        const decoded = jwt.verify(
-            token,
-            process.env.JWT_SECRET
-        );
-
-        const [admins] = await pool.execute(
-            `SELECT id, full_name, email, role, status
-             FROM admins
-             WHERE id = ?
-             LIMIT 1`,
-            [decoded.id]
-        );
-
-        if (admins.length === 0 || admins[0].status !== "active") {
-            return res.status(401).json({
-                success: false,
-                message: "Administrator account is unavailable."
-            });
-        }
-
-        const admin = admins[0];
+        const admin = await requireAdmin(req, res);
+        if (!admin) return;
 
         return res.status(200).json({
             success: true,

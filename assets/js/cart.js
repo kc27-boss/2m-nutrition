@@ -114,7 +114,10 @@
 
         switch (button.dataset.cartAction) {
             case "increase":
-                cart[index].quantity = Math.max(1, Number(cart[index].quantity) || 1) + 1;
+                cart[index].quantity = Math.min(
+                    99,
+                    Math.max(1, Number(cart[index].quantity) || 1) + 1
+                );
                 break;
             case "decrease":
                 cart[index].quantity = Math.max(1, Number(cart[index].quantity) || 1) - 1;

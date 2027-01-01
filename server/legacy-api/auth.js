@@ -2,6 +2,16 @@
 import pool from "./db.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import {
+    createRateLimiter,
+    getRequestIp,
+    isHttpsRequest
+} from "../../lib/security.js";
+
+const loginLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    maxAttempts: 10
+});
 
 export default async function handler(req, res) {
     if (req.method !== "POST") {
@@ -13,8 +23,20 @@ export default async function handler(req, res) {
 
     try {
         const { email, password } = req.body || {};
+        const normalizedEmail = String(email || "").trim().toLowerCase();
+        const ip = getRequestIp(req);
+        const rateLimitKey = `${ip}:${normalizedEmail}`;
+        const rateLimit = loginLimiter(rateLimitKey);
 
-        if (!email || !password) {
+        if (!rateLimit.allowed) {
+            res.setHeader("Retry-After", String(rateLimit.retryAfterSeconds));
+            return res.status(429).json({
+                success: false,
+                message: "Too many login attempts. Please try again later."
+            });
+        }
+
+        if (!normalizedEmail || !password) {
             return res.status(400).json({
                 success: false,
                 message: "Email and password are required."
@@ -26,7 +48,7 @@ export default async function handler(req, res) {
              FROM admins
              WHERE email = ?
              LIMIT 1`,
-            [email.trim().toLowerCase()]
+            [normalizedEmail]
         );
 
         if (admins.length === 0) {
@@ -76,9 +98,14 @@ export default async function handler(req, res) {
             [admin.id]
         );
 
-        const isHttps =
-            req.headers["x-forwarded-proto"] === "https" ||
-            process.env.NODE_ENV === "production";
+        await pool.execute(
+            `INSERT INTO activity_logs
+             (admin_id, action, description, ip_address)
+             VALUES (?, 'ADMIN_LOGIN', 'Administrator login succeeded.', ?)`,
+            [admin.id, ip]
+        );
+
+        const isHttps = isHttpsRequest(req);
 
         res.setHeader(
             "Set-Cookie",

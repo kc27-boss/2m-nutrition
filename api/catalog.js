@@ -42,11 +42,15 @@ export default async function handler(req, res) {
                 p.price,
                 p.image,
                 p.stock_quantity,
+                COALESCE(i.quantity_available, 0) AS quantity_available,
+                COALESCE(i.reorder_level, 5) AS reorder_level,
                 p.status,
                 c.name AS category_name
             FROM products p
             LEFT JOIN categories c
                 ON p.category_id = c.id
+            LEFT JOIN inventory i
+                ON i.product_id = p.id
             WHERE p.status = 'active'
         `;
 

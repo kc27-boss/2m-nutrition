@@ -881,7 +881,17 @@
 
                         headers: {
                             "Content-Type": "application/json",
-                            "Accept": "application/json"
+                            "Accept": "application/json",
+                            "Idempotency-Key":
+                                sessionStorage.getItem("2m-checkout-key") ||
+                                (() => {
+                                    const key =
+                                        crypto.randomUUID
+                                            ? crypto.randomUUID()
+                                            : String(Date.now()) + "-" + Math.random();
+                                    sessionStorage.setItem("2m-checkout-key", key);
+                                    return key;
+                                })()
                         },
 
                         body: JSON.stringify(orderData)
@@ -911,6 +921,8 @@
                             "The server did not return a valid order confirmation."
                         );
                     }
+
+                    sessionStorage.removeItem("2m-checkout-key");
 
                     // CLEAR CART AFTER DATABASE SUCCESS
                     if (window.TwoMCart) {

@@ -1,10 +1,11 @@
 
 import pool from "./db.js";
-import jwt from "jsonwebtoken";
+import { requireAdmin } from "../../lib/admin-auth.js";
+import { setSecurityHeaders } from "../../lib/security.js";
 
 export default async function handler(req, res) {
 
-    res.setHeader("Cache-Control", "no-store");
+    setSecurityHeaders(res);
 
     if (req.method !== "GET") {
         return res.status(405).json({
@@ -15,48 +16,8 @@ export default async function handler(req, res) {
 
     try {
 
-        // VERIFY ADMIN SESSION
-        const cookies = (req.headers.cookie || "")
-            .split(";")
-            .reduce((result, cookie) => {
-                const [key, ...value] = cookie.trim().split("=");
-
-                if (key) {
-                    result[key] = value.join("=");
-                }
-
-                return result;
-            }, {});
-
-        const token = cookies.admin_token;
-
-        if (!token || !process.env.JWT_SECRET) {
-            return res.status(401).json({
-                success: false,
-                message: "Authentication required."
-            });
-        }
-
-        const decoded = jwt.verify(
-            token,
-            process.env.JWT_SECRET
-        );
-
-        // CHECK ADMIN STATUS
-        const [admins] = await pool.execute(
-            `SELECT id, status
-             FROM admins
-             WHERE id = ?
-             LIMIT 1`,
-            [decoded.id]
-        );
-
-        if (!admins.length || admins[0].status !== "active") {
-            return res.status(401).json({
-                success: false,
-                message: "Administrator access denied."
-            });
-        }
+        const admin = await requireAdmin(req, res);
+        if (!admin) return;
 
         // GET TOTAL PRODUCTS
         const [products] = await pool.query(
@@ -77,7 +38,29 @@ export default async function handler(req, res) {
         const [revenue] = await pool.query(
             `SELECT COALESCE(SUM(total), 0) AS total
              FROM orders
-             WHERE payment_status = 'paid'`
+             WHERE payment_status = 'paid'
+               AND order_status <> 'cancelled'
+               AND archived_at IS NULL`
+        );
+
+        const [metrics] = await pool.query(
+            `SELECT
+                COALESCE(SUM(CASE WHEN payment_status = 'paid' AND order_status <> 'cancelled' THEN total ELSE 0 END), 0) AS revenue_collected,
+                COALESCE(SUM(CASE WHEN payment_status = 'pending' AND order_status <> 'cancelled' THEN total ELSE 0 END), 0) AS outstanding_payments,
+                COALESCE(SUM(CASE WHEN order_status = 'pending' THEN 1 ELSE 0 END), 0) AS pending_orders,
+                COALESCE(SUM(CASE WHEN order_status = 'delivered' THEN 1 ELSE 0 END), 0) AS completed_orders
+             FROM orders
+             WHERE archived_at IS NULL`
+        );
+
+        const [inventory] = await pool.query(
+            `SELECT
+                COUNT(*) AS low_stock_products
+             FROM inventory i
+             JOIN products p ON p.id = i.product_id
+             WHERE i.quantity_available >= 0
+               AND i.quantity_available <= i.reorder_level
+               AND p.status = 'active'`
         );
 
         return res.status(200).json({
@@ -86,7 +69,12 @@ export default async function handler(req, res) {
                 products: Number(products[0].total),
                 orders: Number(orders[0].total),
                 customers: Number(customers[0].total),
-                revenue: Number(revenue[0].total)
+                revenue: Number(revenue[0].total),
+                revenueCollected: Number(metrics[0].revenue_collected),
+                outstandingPayments: Number(metrics[0].outstanding_payments),
+                pendingOrders: Number(metrics[0].pending_orders),
+                completedOrders: Number(metrics[0].completed_orders),
+                lowStockProducts: Number(inventory[0].low_stock_products)
             }
         });
 

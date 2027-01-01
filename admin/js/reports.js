@@ -164,21 +164,24 @@
     }
 
     function renderReports() {
-        const totalOrders = filteredOrders.length;
+        const activeOrders = filteredOrders.filter(order =>
+            getOrderStatus(order) !== "cancelled"
+        );
+        const totalOrders = activeOrders.length;
 
-        const paidOrders = filteredOrders.filter(order =>
+        const paidOrders = activeOrders.filter(order =>
             getPaymentStatus(order) === "paid"
         );
 
-        const pendingOrders = filteredOrders.filter(order =>
+        const pendingOrders = activeOrders.filter(order =>
             getPaymentStatus(order) === "pending"
         );
 
-        const refundedOrders = filteredOrders.filter(order =>
+        const refundedOrders = activeOrders.filter(order =>
             getPaymentStatus(order) === "refunded"
         );
 
-        const deliveredOrders = filteredOrders.filter(order =>
+        const deliveredOrders = activeOrders.filter(order =>
             getOrderStatus(order) === "delivered"
         );
 
@@ -198,7 +201,7 @@
             (sum, order) => sum + getAmount(order.total), 0
         );
 
-        const totalOrderValue = filteredOrders.reduce(
+        const totalOrderValue = activeOrders.reduce(
             (sum, order) => sum + getAmount(order.total), 0
         );
 
@@ -370,7 +373,10 @@
         const totals = new Map();
 
         filteredOrders
-            .filter(order => getPaymentStatus(order) === "paid")
+            .filter(order =>
+                getPaymentStatus(order) === "paid" &&
+                getOrderStatus(order) !== "cancelled"
+            )
             .forEach(order => {
                 const date = getOrderDate(order);
                 if (!date) return;

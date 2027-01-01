@@ -1,6 +1,7 @@
 ﻿
 import pool from "./db.js";
-import jwt from "jsonwebtoken";
+import { requireAdmin } from "../../lib/admin-auth.js";
+import { getRequestIp, setSecurityHeaders } from "../../lib/security.js";
 
 const allowedStatuses = [
     "pending",
@@ -11,35 +12,6 @@ const allowedStatuses = [
     "cancelled"
 ];
 
-async function verifyAdmin(req) {
-    const cookies = (req.headers.cookie || "")
-        .split(";")
-        .reduce((result, cookie) => {
-            const [key, ...value] = cookie.trim().split("=");
-
-            if (key) {
-                result[key] = value.join("=");
-            }
-
-            return result;
-        }, {});
-
-    const token = cookies.admin_token;
-
-    if (!token || !process.env.JWT_SECRET) {
-        return false;
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    const [admins] = await pool.execute(
-        "SELECT id, status FROM admins WHERE id = ? LIMIT 1",
-        [decoded.id]
-    );
-
-    return admins.length > 0 && admins[0].status === "active";
-}
-
 function getRequestBody(req) {
     return typeof req.body === "string"
         ? JSON.parse(req.body)
@@ -47,17 +19,12 @@ function getRequestBody(req) {
 }
 
 export default async function handler(req, res) {
-    res.setHeader("Cache-Control", "no-store");
+    setSecurityHeaders(res);
 
     try {
-        const authenticated = await verifyAdmin(req);
-
-        if (!authenticated) {
-            return res.status(401).json({
-                success: false,
-                message: "Administrator authentication required."
-            });
-        }
+        const admin = await requireAdmin(req, res);
+        if (!admin) return;
+        const requestIp = getRequestIp(req);
 
         // GET: Retrieve active or archived orders.
         if (req.method === "GET") {
@@ -202,6 +169,17 @@ export default async function handler(req, res) {
                     throw new Error("The archived order could not be deleted.");
                 }
 
+                await connection.execute(
+                    `INSERT INTO activity_logs
+                     (admin_id, action, description, ip_address)
+                     VALUES (?, 'ORDER_DELETED', ?, ?)`,
+                    [
+                        admin.id,
+                        `Permanently deleted archived order ID ${orderId}.`,
+                        requestIp
+                    ]
+                );
+
                 await connection.commit();
 
                 return res.status(200).json({
@@ -253,6 +231,17 @@ export default async function handler(req, res) {
                 });
             }
 
+            await pool.execute(
+                `INSERT INTO activity_logs
+                 (admin_id, action, description, ip_address)
+                 VALUES (?, 'ORDER_STATUS_CHANGED', ?, ?)`,
+                [
+                    admin.id,
+                    `Changed order ID ${orderId} status to ${orderStatus}.`,
+                    requestIp
+                ]
+            );
+
             return res.status(200).json({
                 success: true,
                 message: "Order status updated successfully.",
@@ -287,6 +276,17 @@ export default async function handler(req, res) {
                 });
             }
 
+            await pool.execute(
+                `INSERT INTO activity_logs
+                 (admin_id, action, description, ip_address)
+                 VALUES (?, 'ORDER_ARCHIVED', ?, ?)`,
+                [
+                    admin.id,
+                    `Archived order ID ${orderId}.`,
+                    requestIp
+                ]
+            );
+
             return res.status(200).json({
                 success: true,
                 message: "Order archived successfully."
@@ -319,6 +319,17 @@ export default async function handler(req, res) {
                     message: "Archived order not found or already restored."
                 });
             }
+
+            await pool.execute(
+                `INSERT INTO activity_logs
+                 (admin_id, action, description, ip_address)
+                 VALUES (?, 'ORDER_RESTORED', ?, ?)`,
+                [
+                    admin.id,
+                    `Restored archived order ID ${orderId}.`,
+                    requestIp
+                ]
+            );
 
             return res.status(200).json({
                 success: true,
