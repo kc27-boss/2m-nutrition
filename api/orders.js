@@ -1,16 +1,11 @@
-
+﻿
 import pool from "../lib/db.js";
 import { createHash, randomBytes } from "crypto";
 import {
-    createRateLimiter,
     getRequestIp,
     setSecurityHeaders
 } from "../lib/security.js";
-
-const checkoutLimiter = createRateLimiter({
-    windowMs: 15 * 60 * 1000,
-    maxAttempts: 20
-});
+import { checkRateLimit } from "../lib/rate-limit.js";
 
 export default async function handler(req, res) {
     setSecurityHeaders(res);
@@ -24,19 +19,44 @@ export default async function handler(req, res) {
     }
 
     const ip = getRequestIp(req);
-    const checkoutLimit = checkoutLimiter(ip);
-
-    if (!checkoutLimit.allowed) {
-        res.setHeader("Retry-After", String(checkoutLimit.retryAfterSeconds));
-        return res.status(429).json({
-            success: false,
-            message: "Too many checkout attempts. Please try again later."
-        });
-    }
-
     let connection;
 
     try {
+        // STOREFRONT_CLOSED_CHECK
+        const [storeRows] = await pool.execute(
+            `SELECT setting_value
+             FROM settings
+             WHERE setting_key = 'store_enabled'
+             LIMIT 1`
+        );
+
+        const storeEnabled = storeRows.length === 0 ||
+            String(storeRows[0].setting_value) !== "0";
+
+        if (!storeEnabled) {
+            return res.status(503).json({
+                success: false,
+                message: "Our online store is temporarily closed. Please check back soon."
+            });
+        }
+        const checkoutLimit = await checkRateLimit(
+            pool,
+            "checkout",
+            ip,
+            {
+                windowMs: 15 * 60 * 1000,
+                maxAttempts: 20
+            }
+        );
+
+        if (!checkoutLimit.allowed) {
+            res.setHeader("Retry-After", String(checkoutLimit.retryAfterSeconds));
+            return res.status(429).json({
+                success: false,
+                message: "Too many checkout attempts. Please try again later."
+            });
+        }
+
         const {
             firstName,
             lastName,
@@ -384,6 +404,29 @@ export default async function handler(req, res) {
 
         const orderId = orderResult.insertId;
 
+        // CREATE PENDING PAYMENT RECORD
+        // Payment is not considered successful until verified.
+        const paymentReference = `2MP-${orderNumber}`;
+
+        await connection.execute(
+            `INSERT INTO payments
+             (
+                 order_id,
+                 payment_reference,
+                 payment_method,
+                 amount,
+                 currency,
+                 payment_status
+             )
+             VALUES (?, ?, ?, ?, 'UGX', 'pending')`,
+            [
+                orderId,
+                paymentReference,
+                paymentMethod,
+                total
+            ]
+        );
+
         // SAVE ORDER ITEMS AND DEDUCT INVENTORY
         for (const item of orderItems) {
 
@@ -492,3 +535,4 @@ export default async function handler(req, res) {
         }
     }
 }
+

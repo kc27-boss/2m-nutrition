@@ -3,15 +3,10 @@ import pool from "./db.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import {
-    createRateLimiter,
     getRequestIp,
     isHttpsRequest
 } from "../../lib/security.js";
-
-const loginLimiter = createRateLimiter({
-    windowMs: 15 * 60 * 1000,
-    maxAttempts: 10
-});
+import { checkRateLimit } from "../../lib/rate-limit.js";
 
 export default async function handler(req, res) {
     if (req.method !== "POST") {
@@ -26,7 +21,15 @@ export default async function handler(req, res) {
         const normalizedEmail = String(email || "").trim().toLowerCase();
         const ip = getRequestIp(req);
         const rateLimitKey = `${ip}:${normalizedEmail}`;
-        const rateLimit = loginLimiter(rateLimitKey);
+        const rateLimit = await checkRateLimit(
+            pool,
+            "admin-login",
+            rateLimitKey,
+            {
+                windowMs: 15 * 60 * 1000,
+                maxAttempts: 10
+            }
+        );
 
         if (!rateLimit.allowed) {
             res.setHeader("Retry-After", String(rateLimit.retryAfterSeconds));

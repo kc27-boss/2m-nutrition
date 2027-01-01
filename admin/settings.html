@@ -1,0 +1,487 @@
+﻿```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Settings | 2M Nutrition</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="css/admin.css">
+
+    <style>
+        .settings-heading {
+            margin-bottom: 25px;
+        }
+
+        .settings-heading h2 {
+            font-weight: 700;
+            color: #243b2d;
+        }
+
+        .settings-heading p {
+            color: #78867d;
+            margin-bottom: 0;
+        }
+
+        .settings-card {
+            background: #fff;
+            border: 1px solid #e8eee9;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 22px;
+        }
+
+        .settings-card h5 {
+            font-weight: 700;
+            color: #263b2e;
+            margin-bottom: 6px;
+        }
+
+        .settings-card .section-description {
+            color: #89948c;
+            font-size: 13px;
+            margin-bottom: 24px;
+        }
+
+        .settings-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 22px;
+        }
+
+        .settings-tab {
+            border: 1px solid #e2eae4;
+            background: #fff;
+            color: #65736a;
+            border-radius: 8px;
+            padding: 11px 15px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .settings-tab.active {
+            background: #eaf5ee;
+            color: #198754;
+            border-color: #cce8d5;
+        }
+
+        .settings-panel {
+            display: none;
+        }
+
+        .settings-panel.active {
+            display: block;
+        }
+
+        .settings-form label {
+            font-weight: 600;
+            color: #425348;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .settings-form .form-control,
+        .settings-form .form-select {
+            border: 1px solid #dfe7e1;
+            border-radius: 8px;
+            padding: 11px 13px;
+            font-size: 14px;
+        }
+
+        .settings-form .form-control:focus,
+        .settings-form .form-select:focus {
+            border-color: #198754;
+            box-shadow: 0 0 0 3px rgba(25,135,84,.1);
+        }
+
+        .settings-form .form-text {
+            color: #89948c;
+            font-size: 12px;
+        }
+
+        .settings-save {
+            background: #198754;
+            color: #fff;
+            border: 0;
+            border-radius: 8px;
+            padding: 11px 22px;
+            font-weight: 600;
+        }
+
+        .settings-save:hover {
+            background: #146c43;
+            color: #fff;
+        }
+
+        .settings-switch {
+            border-bottom: 1px solid #edf1ee;
+            padding: 17px 0;
+        }
+
+        .settings-switch:last-child {
+            border-bottom: 0;
+        }
+
+        .settings-switch strong {
+            display: block;
+            color: #34483a;
+            font-size: 14px;
+        }
+
+        .settings-switch small {
+            color: #89948c;
+        }
+
+        .settings-status {
+            display: none;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        @media(max-width: 650px) {
+            .settings-card {
+                padding: 18px;
+            }
+
+            .settings-tab {
+                flex: 1 1 45%;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-page">
+
+<div class="admin-layout">
+
+    <aside class="admin-sidebar">
+
+        <div class="sidebar-brand">
+            <h3>2M <span>Nutrition</span></h3>
+            <small>Administration Portal</small>
+        </div>
+
+        <div class="sidebar-menu">
+
+            <p class="menu-heading">MAIN MENU</p>
+
+            <a href="dashboard.html"><i class="bi bi-grid"></i> Dashboard</a>
+            <a href="products.html"><i class="bi bi-box-seam"></i> Products</a>
+            <a href="categories.html"><i class="bi bi-tags"></i> Categories</a>
+            <a href="orders.html"><i class="bi bi-cart3"></i> Orders</a>
+            <a href="archived-orders.html"><i class="bi bi-archive"></i> Archived Orders</a>
+            <a href="customers.html"><i class="bi bi-people"></i> Customers</a>
+            <a href="inventory.html"><i class="bi bi-boxes"></i> Inventory</a>
+
+            <p class="menu-heading mt-4">MANAGEMENT</p>
+
+            <a href="reports.html"><i class="bi bi-bar-chart"></i> Sales & Reports</a>
+            <a href="translations.html"><i class="bi bi-translate"></i> Translations</a>
+            <a href="settings.html" class="active"><i class="bi bi-gear"></i> Website Settings</a>
+            <a href="users.html" data-super-admin-only><i class="bi bi-shield-lock"></i> Admin Users</a>
+
+        </div>
+
+        <div class="sidebar-bottom"></div>
+
+    </aside>
+
+    <main class="admin-main">
+
+        <header class="admin-topbar">
+
+            <div>
+                <h5>Website Settings</h5>
+                <small>Manage your store configuration.</small>
+            </div>
+
+            <div class="admin-profile">
+
+                <div class="admin-avatar">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+
+                <div>
+                    <strong id="adminName">Administrator</strong>
+                    <small id="adminRole">Administrator</small>
+                </div>
+
+                <button type="button" id="logoutButton" class="logout-btn">
+                    <i class="bi bi-box-arrow-right"></i>
+                    Logout
+                </button>
+
+            </div>
+
+        </header>
+
+        <section class="dashboard-content">
+
+            <div class="settings-heading">
+                <h2>Website Settings</h2>
+                <p>Configure the information and preferences for your 2M Nutrition store.</p>
+            </div>
+
+            <div id="settingsNotice" class="settings-status"></div>
+
+            <div class="settings-tabs">
+                <button class="settings-tab active" type="button" data-tab="general">
+                    <i class="bi bi-building me-1"></i> General
+                </button>
+
+                <button class="settings-tab" type="button" data-tab="contact">
+                    <i class="bi bi-telephone me-1"></i> Contact
+                </button>
+
+                <button class="settings-tab" type="button" data-tab="store">
+                    <i class="bi bi-shop me-1"></i> Store & Delivery
+                </button>
+
+                <button class="settings-tab" type="button" data-tab="preferences">
+                    <i class="bi bi-sliders me-1"></i> Preferences
+                </button>
+            </div>
+
+            <!-- GENERAL SETTINGS -->
+            <div class="settings-panel active" id="general">
+
+                <div class="settings-card">
+
+                    <h5>General Information</h5>
+                    <p class="section-description">Basic identity and information about your business.</p>
+
+                    <form class="settings-form" data-settings-form="general">
+
+                        <div class="mb-4">
+                            <label for="storeName">Website / Store Name</label>
+                            <input type="text" class="form-control" id="storeName" value="2M Nutrition">
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="storeTagline">Store Tagline</label>
+                            <input type="text" class="form-control" id="storeTagline" value="Healthier You. A Stronger Tomorrow.">
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="storeDescription">Store Description</label>
+                            <textarea class="form-control" id="storeDescription" rows="4" placeholder="Describe your business..."></textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="storeLogo">Logo Image Path</label>
+                            <input type="text" class="form-control" id="storeLogo" placeholder="assets/images/logo.png">
+                            <div class="form-text">We'll connect logo uploading in a later step.</div>
+                        </div>
+
+                        <button class="settings-save" type="submit">
+                            <i class="bi bi-check-circle me-1"></i> Save General Settings
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <!-- CONTACT SETTINGS -->
+            <div class="settings-panel" id="contact">
+
+                <div class="settings-card">
+
+                    <h5>Contact & Location</h5>
+                    <p class="section-description">Manage the contact information displayed to customers.</p>
+
+                    <form class="settings-form" data-settings-form="contact">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label for="contactPhone">Business Phone</label>
+                                <input type="tel" class="form-control" id="contactPhone" value="+256 779 211 787">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="contactEmail">Business Email</label>
+                                <input type="email" class="form-control" id="contactEmail" placeholder="Enter business email">
+                            </div>
+
+                            <div class="col-12">
+                                <label for="businessAddress">Business Address</label>
+                                <input type="text" class="form-control" id="businessAddress" value="Mabilizi Complex G43, Kampala">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="businessCity">City</label>
+                                <input type="text" class="form-control" id="businessCity" value="Kampala">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="businessCountry">Country</label>
+                                <input type="text" class="form-control" id="businessCountry" value="Uganda">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="whatsappNumber">WhatsApp Number</label>
+                                <input type="tel" class="form-control" id="whatsappNumber" value="+256 779 211 787">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="facebookUrl">Facebook Page URL</label>
+                                <input type="url" class="form-control" id="facebookUrl" placeholder="https://facebook.com/...">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="instagramUrl">Instagram URL</label>
+                                <input type="url" class="form-control" id="instagramUrl" placeholder="https://instagram.com/...">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="tiktokUrl">TikTok URL</label>
+                                <input type="url" class="form-control" id="tiktokUrl" placeholder="https://tiktok.com/...">
+                            </div>
+
+                        </div>
+
+                        <button class="settings-save mt-4" type="submit">
+                            <i class="bi bi-check-circle me-1"></i> Save Contact Settings
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <!-- STORE SETTINGS -->
+            <div class="settings-panel" id="store">
+
+                <div class="settings-card">
+
+                    <h5>Store & Delivery</h5>
+                    <p class="section-description">Configure currency, order minimums and delivery information.</p>
+
+                    <form class="settings-form" data-settings-form="store">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label for="storeCurrency">Store Currency</label>
+                                <select class="form-select" id="storeCurrency">
+                                    <option value="UGX" selected>UGX - Ugandan Shilling</option>
+                                    <option value="USD">USD - US Dollar</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="minimumOrder">Minimum Order Amount (UGX)</label>
+                                <input type="number" min="0" class="form-control" id="minimumOrder" value="0">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="freeDeliveryThreshold">Free Delivery Threshold (UGX)</label>
+                                <input type="number" min="0" class="form-control" id="freeDeliveryThreshold" value="100000">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="deliveryFee">Standard Delivery Fee (UGX)</label>
+                                <input type="number" min="0" class="form-control" id="deliveryFee" value="0">
+                            </div>
+
+                            <div class="col-12">
+                                <label for="deliveryInformation">Delivery Information</label>
+                                <textarea class="form-control" id="deliveryInformation" rows="4">Free delivery in Kampala on orders over UGX 100,000.</textarea>
+                            </div>
+
+                        </div>
+
+                        <button class="settings-save mt-4" type="submit">
+                            <i class="bi bi-check-circle me-1"></i> Save Store Settings
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <!-- WEBSITE PREFERENCES -->
+            <div class="settings-panel" id="preferences">
+
+                <div class="settings-card">
+
+                    <h5>Website Preferences</h5>
+                    <p class="section-description">Control general storefront display options.</p>
+
+                    <form class="settings-form" data-settings-form="preferences">
+
+                        <div class="mb-4">
+                            <label for="announcementText">Announcement Bar Message</label>
+                            <input type="text" class="form-control" id="announcementText" value="Free delivery in Kampala on orders over UGX 100,000 â€¢ Call +256 779 211 787">
+                        </div>
+
+                        <div class="settings-switch d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>Show Announcement Bar</strong>
+                                <small>Display the announcement at the top of your website.</small>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="announcementEnabled" checked>
+                            </div>
+                        </div>
+
+                        <div class="settings-switch d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>Enable Storefront</strong>
+                                <small>Allow customers to access the online store.</small>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="storeEnabled" checked>
+                            </div>
+                        </div>
+
+                        <div class="settings-switch d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>Enable Customer Registration</strong>
+                                <small>Allow customers to create accounts, if registration is implemented.</small>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="registrationEnabled" checked>
+                            </div>
+                        </div>
+
+                        <button class="settings-save mt-4" type="submit">
+                            <i class="bi bi-check-circle me-1"></i> Save Preferences
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <div class="text-muted small mb-4">
+                <i class="bi bi-info-circle me-1"></i>
+                Your website preferences are saved securely. Storefront changes will take effect once the relevant features are connected.
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="js/admin.js"></script>
+<script src="js/settings.js"></script>
+
+
+
+</body>
+</html>
+```
+
+

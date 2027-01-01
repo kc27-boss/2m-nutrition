@@ -9,3 +9,35 @@ node_modules/
 # Database backups and certificates
 backups/
 isrgrootx1.pem
+
+# Private environment files
+.env
+.env.*
+!.env.example
+
+# Exclude example environment file until verified
+.env.example
+
+# Local backups
+*.backup
+*.backup-*
+*.bak
+*.old
+
+# Database exports and private database files
+backups/
+database/*.sql
+
+# Certificates and private keys
+*.pem
+*.key
+
+# Logs and temporary files
+*.log
+
+# Private project backups and data
+products-backup.json
+scripts/backup-database.js
+
+# Required rate-limit database migration
+!database/migration-2026-12-31-rate-limits.sql

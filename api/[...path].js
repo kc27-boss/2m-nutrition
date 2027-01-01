@@ -1,4 +1,4 @@
-
+﻿
 import auth from "../server/legacy-api/auth.js";
 import verify from "../server/legacy-api/verify.js";
 import logout from "../server/legacy-api/logout.js";
@@ -14,6 +14,8 @@ import products from "../server/legacy-api/products.js";
 import adminUsers from "../server/legacy-api/admin-users.js";
 import payments from "../server/legacy-api/payments.js";
 import activityLogs from "../server/legacy-api/activity-logs.js";
+import settings from "../server/legacy-api/settings.js";
+import publicSettings from "../server/legacy-api/public-settings.js";
 import { setSecurityHeaders } from "../lib/security.js";
 
 const handlers = {
@@ -31,7 +33,9 @@ const handlers = {
     orders,
     products,
     payments,
-    "activity-logs": activityLogs
+    "activity-logs": activityLogs,
+    "settings": settings,
+    "public-settings": publicSettings
 };
 
 export default function handler(req, res) {
@@ -69,3 +73,5 @@ export default function handler(req, res) {
 
     return handlers[route](req, res);
 }
+
+

@@ -789,3 +789,154 @@ document.addEventListener("DOMContentLoaded", function () {
         initializeConveyThisNavigation();
     }
 })();
+// 2M PUBLIC ANNOUNCEMENT SETTINGS
+document.addEventListener("DOMContentLoaded", async function () {
+    try {
+        const response = await fetch("/api/public-settings", {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            },
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to load public settings.");
+        }
+
+        const result = await response.json();
+
+        if (!result.success || !result.settings) {
+            throw new Error("Invalid public settings response.");
+        }
+
+        const settings = result.settings;
+        const announcementBars = document.querySelectorAll(".announcement-bar");
+
+        announcementBars.forEach(function (bar) {
+            if (settings.announcementEnabled !== null) {
+                const enabled = String(settings.announcementEnabled) === "1";
+                bar.style.display = enabled ? "" : "none";
+            }
+
+            if (settings.announcementText !== null) {
+                const message = String(settings.announcementText);
+                const paragraph = bar.querySelector(".announcement-content p");
+
+                if (paragraph) {
+                    const truckIcon = paragraph.querySelector("i");
+
+                    paragraph.replaceChildren();
+
+                    if (truckIcon) {
+                        paragraph.appendChild(truckIcon);
+                        paragraph.appendChild(document.createTextNode(" "));
+                    }
+
+                    paragraph.appendChild(document.createTextNode(message));
+                }
+            }
+        });
+
+        console.log("2M Nutrition announcement settings applied.");
+    } catch (error) {
+        console.error("Announcement settings error:", error);
+    }
+});
+
+// 2M STOREFRONT AVAILABILITY CONTROL
+document.addEventListener("DOMContentLoaded", async function () {
+    try {
+        const response = await fetch("/api/public-settings", {
+            method: "GET",
+            headers: { "Accept": "application/json" },
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not verify storefront availability.");
+        }
+
+        const result = await response.json();
+
+        if (!result.success || !result.settings) {
+            throw new Error("Invalid storefront settings.");
+        }
+
+        const setting = result.settings.storeEnabled;
+
+        // Preserve existing behaviour if the setting has not been configured.
+        if (setting === null || String(setting) !== "0") {
+            return;
+        }
+
+        const path = window.location.pathname.toLowerCase();
+
+        const isStorePage =
+            path === "/" ||
+            path.endsWith("/index.html") ||
+            path.endsWith("/shop.html") ||
+            path.endsWith("/product.html") ||
+            path.endsWith("/cart.html") ||
+            path.endsWith("/checkout.html") ||
+            path.includes("/categories/");
+
+        if (!isStorePage) {
+            return;
+        }
+
+        // Hide shopping navigation and cart controls.
+        document.querySelectorAll(
+            'a[href*="shop.html"], a[href*="/categories/"], a[href*="cart.html"], a.cart-icon, #searchToggle'
+        ).forEach(function (element) {
+            const parentItem = element.closest("li.nav-item");
+
+            if (parentItem) {
+                parentItem.style.display = "none";
+            } else {
+                element.style.display = "none";
+            }
+        });
+
+        // Replace shopping content with a temporary closure notice.
+        const main = document.querySelector("main");
+
+        if (main) {
+            main.replaceChildren();
+
+            const section = document.createElement("section");
+            section.style.cssText =
+                "min-height:55vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:70px 20px;background:#f8faf8;";
+
+            const content = document.createElement("div");
+            content.style.cssText = "max-width:650px;";
+
+            const icon = document.createElement("div");
+            icon.style.cssText = "font-size:48px;color:#27834b;margin-bottom:20px;";
+            icon.innerHTML = '<i class="bi bi-shop-window"></i>';
+
+            const heading = document.createElement("h1");
+            heading.textContent = "We're temporarily closed.";
+
+            const message = document.createElement("p");
+            message.textContent =
+                "Our online store is temporarily unavailable while we make improvements. Please check back soon.";
+
+            message.style.cssText =
+                "font-size:17px;line-height:1.7;color:#666;margin:18px 0 25px;";
+
+            const contact = document.createElement("a");
+            contact.href = "tel:+256779211787";
+            contact.textContent = "Contact 2M Nutrition";
+            contact.className = "btn btn-success";
+
+            content.append(icon, heading, message, contact);
+            section.appendChild(content);
+            main.appendChild(section);
+        }
+
+        console.log("2M Nutrition storefront is currently closed.");
+    } catch (error) {
+        console.error("Storefront availability error:", error);
+    }
+});

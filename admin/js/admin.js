@@ -1,9 +1,9 @@
-﻿
+
 document.addEventListener("DOMContentLoaded", function () {
 
     // Always use the correct admin URLs
     const ADMIN_LOGIN_URL = "/admin/";
-    const ADMIN_DASHBOARD_URL = "/admin/dashboard";
+    const ADMIN_DASHBOARD_URL = "/admin/dashboard.html";
 
     async function readJsonResponse(response) {
         const text = await response.text();
