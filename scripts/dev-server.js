@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import "dotenv/config";
 import catalogHandler from "../api/catalog.js";
+import adminOrdersHandler from "../api/admin-orders.js";
 import apiHandler from "../api/[...path].js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -82,6 +83,8 @@ const server = http.createServer(async (req, res) => {
         try {
             if (pathname === "/api/catalog") {
                 await catalogHandler(vercelReq, res);
+            } else if (pathname === "/api/admin-orders") {
+                await adminOrdersHandler(vercelReq, res);
             } else {
                 await apiHandler(vercelReq, res);
             }
