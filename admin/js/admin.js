@@ -1,4 +1,4 @@
-
+﻿
 document.addEventListener("DOMContentLoaded", function () {
 
     // Always use the correct admin URLs
@@ -108,8 +108,14 @@ document.addEventListener("DOMContentLoaded", function () {
             // SUPER ADMIN PAGE PROTECTION
             // =====================================
 
+            const adminRoleValue =
+                String(result.admin.role || "").toLowerCase();
+
             const isSuperAdmin =
-                String(result.admin.role || "").toLowerCase() === "super_admin";
+                adminRoleValue === "super_admin";
+
+            const isPaymentVerifier =
+                ["super_admin", "manager"].includes(adminRoleValue);
 
             // Hide Admin Users navigation links from Managers and Staff.
             document.querySelectorAll('a[href]').forEach(link => {
@@ -118,6 +124,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     if (target.pathname.toLowerCase().endsWith("/users.html")) {
                         link.hidden = !isSuperAdmin;
+                    }
+
+                    if (target.pathname.toLowerCase().endsWith("/payment-verification.html")) {
+                        link.hidden = !isPaymentVerifier;
                     }
                 } catch (error) {
                     console.warn("Could not check admin navigation link:", error);
@@ -132,6 +142,15 @@ document.addEventListener("DOMContentLoaded", function () {
                 window.location.replace("dashboard.html");
                 return false;
             }
+            // Prevent Staff from opening Mobile Money Verification.
+            if (
+                window.location.pathname.toLowerCase().endsWith("/payment-verification.html") &&
+                !isPaymentVerifier
+            ) {
+                window.location.replace("dashboard.html");
+                return false;
+            }
+
             const adminName = document.getElementById("adminName");
             const adminRole = document.getElementById("adminRole");
 
@@ -369,7 +388,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 const date = document.createElement("td");
                 date.textContent = order.created_at
                     ? new Date(order.created_at).toLocaleDateString("en-UG")
-                    : "â€”";
+                    : "Ã¢â‚¬â€";
 
                 row.append(
                     orderNumber,
@@ -459,5 +478,6 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 });
+
 
 

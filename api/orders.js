@@ -1,4 +1,4 @@
-﻿
+
 import pool from "../lib/db.js";
 import { createHash, randomBytes } from "crypto";
 import {
@@ -118,11 +118,7 @@ export default async function handler(req, res) {
             });
         }
 
-        const allowedPayments = [
-            "Cash on Delivery",
-            "Mobile Money",
-            "Bank Transfer"
-        ];
+        const allowedPayments = ["Cash on Delivery"];
 
         if (!allowedPayments.includes(paymentMethod)) {
             return res.status(400).json({

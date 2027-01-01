@@ -492,31 +492,14 @@
 
                                     <span class="payment-option-text">
                                         <strong>Mobile Money</strong>
-                                        <small>Arrange payment with our team.</small>
+                                        <small>Pay using our MTN Mobile Money QR code.</small>
                                     </span>
 
                                     <i class="bi bi-check-circle-fill payment-check"></i>
 
                                 </label>
 
-                                <label class="payment-option">
-
-                                    <input type="radio"
-                                        name="payment"
-                                        value="Bank Transfer">
-
-                                    <span class="payment-option-icon">
-                                        <i class="bi bi-bank"></i>
-                                    </span>
-
-                                    <span class="payment-option-text">
-                                        <strong>Bank Transfer</strong>
-                                        <small>Arrange bank payment with our team.</small>
-                                    </span>
-
-                                    <i class="bi bi-check-circle-fill payment-check"></i>
-
-                                </label>
+                                
 
                             </div>
 
@@ -649,7 +632,7 @@
     <footer class="main-footer">
         <div class="footer-bottom">
             <div class="container">
-                <p>© 2026 2M Nutrition. All rights reserved.</p>
+                <p>Ã‚Â© 2026 2M Nutrition. All rights reserved.</p>
             </div>
         </div>
     </footer>
@@ -869,6 +852,8 @@
 
                 };
 
+                const idempotencyStorageKey = paymentMethod.value === "Mobile Money" ? "2m-momo-checkout-key" : "2m-checkout-key";
+
                 try {
 
                     button.disabled = true;
@@ -876,7 +861,7 @@
                     button.innerHTML =
                         '<span class="spinner-border spinner-border-sm me-2"></span>Placing your order...';
 
-                    const response = await fetch("/api/orders", {
+                    const response = await fetch(paymentMethod.value === "Mobile Money" ? "/api/payment-attempts" : "/api/orders", {
 
                         method: "POST",
 
@@ -884,13 +869,13 @@
                             "Content-Type": "application/json",
                             "Accept": "application/json",
                             "Idempotency-Key":
-                                sessionStorage.getItem("2m-checkout-key") ||
+                                sessionStorage.getItem(idempotencyStorageKey) ||
                                 (() => {
                                     const key =
                                         crypto.randomUUID
                                             ? crypto.randomUUID()
                                             : String(Date.now()) + "-" + Math.random();
-                                    sessionStorage.setItem("2m-checkout-key", key);
+                                    sessionStorage.setItem(idempotencyStorageKey, key);
                                     return key;
                                 })()
                         },
@@ -917,13 +902,37 @@
 
                     }
 
+                    // MOBILE MONEY: create a payment attempt, not an order.
+                    // The cart remains unchanged until payment is verified.
+                    if (paymentMethod.value === "Mobile Money") {
+
+                        if (
+                            !result.paymentAttempt ||
+                            !result.paymentAttempt.paymentReference ||
+                            !Number.isFinite(Number(result.paymentAttempt.total))
+                        ) {
+                            throw new Error(
+                                "The server did not return valid payment instructions."
+                            );
+                        }
+
+                        sessionStorage.setItem(
+                            "2m-payment-attempt",
+                            JSON.stringify(result.paymentAttempt)
+                        );
+
+                        sessionStorage.removeItem(idempotencyStorageKey);
+
+                        window.location.href = "payment.html";
+                        return;
+                    }
                     if (!result.order || !result.order.orderNumber) {
                         throw new Error(
                             "The server did not return a valid order confirmation."
                         );
                     }
 
-                    sessionStorage.removeItem("2m-checkout-key");
+                    sessionStorage.removeItem(idempotencyStorageKey);
 
                     // CLEAR CART AFTER DATABASE SUCCESS
                     if (window.TwoMCart) {

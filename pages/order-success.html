@@ -143,7 +143,7 @@
 
                 <div class="d-flex justify-content-between">
                     <span>Payment status</span>
-                    <strong class="text-warning">Pending</strong>
+                    <strong id="successPaymentStatus" class="text-warning">Pending</strong>
                 </div>
 
             </div>
@@ -163,38 +163,72 @@
     <footer class="main-footer">
         <div class="footer-bottom">
             <div class="container text-center">
-                <p>© 2026 2M Nutrition. All rights reserved.</p>
+                <p>Â© 2026 2M Nutrition. All rights reserved.</p>
             </div>
         </div>
     </footer>
 
     <script>
-        const order = JSON.parse(
-            sessionStorage.getItem("2m-last-order") || "null"
-        );
+        (function () {
+            const numberElement =
+                document.getElementById("successOrderNumber");
 
-        const params = new URLSearchParams(window.location.search);
-        const orderNumber = params.get("order");
+            const totalElement =
+                document.getElementById("successOrderTotal");
 
-        if (!order || !orderNumber || order.orderNumber !== orderNumber) {
+            const methodElement =
+                document.getElementById("successPaymentMethod");
 
-            document.getElementById("successOrderNumber").textContent =
-                "Confirmation unavailable";
+            const statusElement =
+                document.getElementById("successPaymentStatus");
 
-            document.getElementById("successOrderTotal").textContent = "-";
-            document.getElementById("successPaymentMethod").textContent = "-";
+            let order = null;
 
-        } else {
+            try {
+                order = JSON.parse(
+                    sessionStorage.getItem("2m-last-order") || "null"
+                );
+            } catch (error) {
+                order = null;
+            }
 
-            document.getElementById("successOrderNumber").textContent =
-                order.orderNumber;
+            const params = new URLSearchParams(window.location.search);
+            const orderNumber = params.get("order");
 
-            document.getElementById("successOrderTotal").textContent =
+            if (
+                !order ||
+                !orderNumber ||
+                order.orderNumber !== orderNumber ||
+                !Number.isFinite(Number(order.total)) ||
+                Number(order.total) <= 0
+            ) {
+                numberElement.textContent = "Confirmation unavailable";
+                totalElement.textContent = "-";
+                methodElement.textContent = "-";
+                statusElement.textContent = "Unavailable";
+                statusElement.className = "text-secondary";
+                return;
+            }
+
+            numberElement.textContent = order.orderNumber;
+
+            totalElement.textContent =
                 "UGX " + Number(order.total).toLocaleString("en-US");
 
-            document.getElementById("successPaymentMethod").textContent =
-                order.paymentMethod;
-        }
+            methodElement.textContent =
+                order.paymentMethod || "Not specified";
+
+            const paymentStatus =
+                String(order.paymentStatus || "pending").toLowerCase();
+
+            if (paymentStatus === "paid") {
+                statusElement.textContent = "Paid";
+                statusElement.className = "text-success";
+            } else {
+                statusElement.textContent = "Pending";
+                statusElement.className = "text-warning";
+            }
+        })();
     </script>
 
     <script src="//cdn.conveythis.com/javascript/conveythis.js?api_key=pub_2663548b866969836cf72d95d6c45199"></script>

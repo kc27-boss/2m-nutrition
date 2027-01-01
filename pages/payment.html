@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Complete Mobile Money Payment | 2M Nutrition</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+
+    <style>
+        body {
+            background: #f7f9f7;
+        }
+
+        .payment-section {
+            min-height: 75vh;
+            padding: 55px 15px;
+        }
+
+        .payment-card {
+            max-width: 760px;
+            margin: auto;
+            background: #fff;
+            border-radius: 18px;
+            padding: 35px;
+            box-shadow: 0 8px 35px rgba(0,0,0,.07);
+        }
+
+        .payment-qr {
+            display: block;
+            width: 100%;
+            max-width: 310px;
+            margin: 20px auto;
+            border: 1px solid #e5e5e5;
+            border-radius: 12px;
+            padding: 10px;
+            background: #fff;
+        }
+
+        .payment-amount {
+            color: #087b20;
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .payment-reference {
+            background: #f1f7f1;
+            border: 1px dashed #087b20;
+            border-radius: 10px;
+            padding: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .payment-warning {
+            background: #fff8e6;
+            border: 1px solid #f0d58a;
+            border-radius: 10px;
+            padding: 16px;
+        }
+
+        .payment-status {
+            color: #a66a00;
+            font-weight: 700;
+        }
+
+        @media (max-width: 576px) {
+            .payment-card {
+                padding: 24px 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="announcement-bar">
+        <div class="container">
+            <div class="announcement-content">
+                <p>
+                    <i class="bi bi-truck"></i>
+                    Free delivery in Kampala on orders over UGX 100,000
+                    <span class="announcement-divider">•</span>
+                    Call +256 779 211 787
+                </p>
+                <div class="announcement-socials">
+                    <a href="https://wa.me/256779211787" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+                        <i class="bi bi-whatsapp"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <header class="main-header">
+        <nav class="navbar">
+            <div class="container">
+                <a class="navbar-brand" href="../index.html">
+                    <span class="logo-number">2M</span>
+                    <span class="logo-text">
+                        Nutritional
+                        <strong>Supplements</strong>
+                    </span>
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="payment-section">
+        <div class="payment-card">
+
+            <div class="text-center">
+                <i class="bi bi-phone text-success" style="font-size:55px;"></i>
+                <h1 class="fw-bold mt-2">Complete your payment</h1>
+                <p class="text-muted">
+                    Scan the MTN MoMo QR code below to pay for your order.
+                </p>
+            </div>
+
+            <div class="text-center my-4">
+                <p class="text-muted mb-1">Amount to pay</p>
+                <div class="payment-amount" id="paymentAmount">Loading...</div>
+                <span class="badge bg-warning text-dark mt-2">
+                    Payment awaiting verification
+                </span>
+            </div>
+
+            <hr>
+
+            <h5 class="fw-bold text-center">MTN Mobile Money</h5>
+
+            <img
+                src="../assets/images/source/MY MoMo PAY QR CODE.jpeg"
+                alt="2M Nutrition MTN Mobile Money payment QR code"
+                class="payment-qr"
+            >
+
+            <div class="text-center mb-4">
+                <p class="mb-1 text-muted">Merchant name</p>
+                <h5 class="fw-bold">ABEDI SEBEBO OMONDI</h5>
+                <p class="text-muted mb-0">Merchant ID: 956141</p>
+                <small class="text-muted">
+                    Confirm the merchant details displayed in your MoMo app before paying.
+                </small>
+            </div>
+
+            <div class="payment-reference mb-4">
+                <p class="text-muted mb-1">Your payment reference</p>
+                <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                    <strong id="paymentReference" class="fs-5">Loading...</strong>
+                    <button type="button" class="btn btn-outline-success btn-sm" id="copyReferenceButton">
+                        <i class="bi bi-clipboard"></i> Copy
+                    </button>
+                </div>
+                <small class="text-muted">
+                    Keep this reference so our team can identify your payment.
+                </small>
+            </div>
+
+            <h5 class="fw-bold">How to pay</h5>
+            <ol class="mb-4">
+                <li class="mb-2">Open your MTN MoMo app.</li>
+                <li class="mb-2">Scan the QR code displayed above.</li>
+                <li class="mb-2">Confirm the merchant name before proceeding.</li>
+                <li class="mb-2">Check that the amount matches the amount shown on this page.</li>
+                <li>Complete the payment and keep your transaction confirmation.</li>
+            </ol>
+
+            <div class="payment-warning mb-4">
+                <strong>
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                    Important: Your order is not confirmed yet.
+                </strong>
+                <p class="mb-0 mt-2">
+                    2M Nutrition must verify the payment against its actual MTN
+                    merchant transaction records. An order will only be created
+                    after successful verification. Do not pay twice.
+                </p>
+            </div>
+
+            <div class="text-center mb-4" id="paymentVerificationPanel">
+                <button
+                    type="button"
+                    class="btn btn-success btn-lg"
+                    id="checkPaymentButton"
+                >
+                    <i class="bi bi-arrow-repeat me-1"></i>
+                    Check Payment Status
+                </button>
+
+                <p class="text-muted small mt-2 mb-0" id="paymentCheckHint">
+                    We automatically check for payment verification every five seconds.
+                </p>
+
+                <div
+                    id="verifiedOrderPanel"
+                    class="alert alert-success text-start mt-3 d-none"
+                    role="status"
+                    aria-live="polite"
+                >
+                    <h5 class="alert-heading fw-bold">
+                        <i class="bi bi-check-circle-fill me-1"></i>
+                        Payment Successful!
+                    </h5>
+                    <p class="mb-1">Your official order number:</p>
+                    <h5 class="fw-bold" id="verifiedOrderNumber"></h5>
+                    <p class="mb-3">Your Mobile Money payment has been verified.</p>
+                    <a
+                        href="#"
+                        class="btn btn-success"
+                        id="viewOrderButton"
+                    >
+                        View Order Confirmation
+                        <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="text-center">
+                <p class="payment-status mb-2" id="paymentStatus">
+                    <i class="bi bi-clock-history"></i> Awaiting payment verification
+                </p>
+                <p class="text-muted small">
+                    Need help? Contact us on
+                    <a href="https://wa.me/256779211787" target="_blank" rel="noopener noreferrer">
+                        WhatsApp: +256 779 211 787
+                    </a>.
+                </p>
+                <a href="../index.html" class="btn btn-outline-success mt-2">
+                    Return to home
+                </a>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="main-footer">
+        <div class="footer-bottom">
+            <div class="container text-center">
+                <p>&copy; 2027 2M Nutrition. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            "use strict";
+
+            const amountElement = document.getElementById("paymentAmount");
+            const referenceElement = document.getElementById("paymentReference");
+            const copyButton = document.getElementById("copyReferenceButton");
+            const statusElement = document.getElementById("paymentStatus");
+            const checkButton = document.getElementById("checkPaymentButton");
+            const checkHint = document.getElementById("paymentCheckHint");
+            const verifiedPanel = document.getElementById("verifiedOrderPanel");
+            const verifiedOrderNumber = document.getElementById("verifiedOrderNumber");
+            const viewOrderButton = document.getElementById("viewOrderButton");
+
+            let attempt = null;
+            let pollingTimer = null;
+            let requestInProgress = false;
+            let paymentCompleted = false;
+
+            try {
+                attempt = JSON.parse(
+                    sessionStorage.getItem("2m-payment-attempt") || "null"
+                );
+            } catch (error) {
+                attempt = null;
+            }
+
+            if (
+                !attempt ||
+                typeof attempt.paymentReference !== "string" ||
+                !attempt.paymentReference.trim() ||
+                typeof attempt.statusToken !== "string" ||
+                !attempt.statusToken.trim() ||
+                !Number.isFinite(Number(attempt.total)) ||
+                Number(attempt.total) <= 0
+            ) {
+                amountElement.textContent = "Unavailable";
+                referenceElement.textContent = "Unavailable";
+                copyButton.disabled = true;
+                checkButton.disabled = true;
+                statusElement.textContent =
+                    "Payment details could not be loaded securely. Please contact 2M Nutrition for assistance.";
+                checkHint.textContent = "";
+                return;
+            }
+
+            amountElement.textContent =
+                "UGX " + Number(attempt.total).toLocaleString("en-US");
+
+            referenceElement.textContent = attempt.paymentReference;
+
+            copyButton.addEventListener("click", async function () {
+                try {
+                    await navigator.clipboard.writeText(
+                        attempt.paymentReference
+                    );
+
+                    copyButton.innerHTML =
+                        '<i class="bi bi-check2"></i> Copied';
+                } catch (error) {
+                    copyButton.textContent = "Copy unavailable";
+                }
+            });
+
+            function stopPolling() {
+                if (pollingTimer !== null) {
+                    clearInterval(pollingTimer);
+                    pollingTimer = null;
+                }
+            }
+
+            function showTerminalStatus(message, isRejected) {
+                stopPolling();
+                statusElement.textContent = message;
+                statusElement.className = isRejected
+                    ? "text-danger fw-bold mb-2"
+                    : "text-warning fw-bold mb-2";
+
+                checkButton.disabled = true;
+                checkHint.textContent =
+                    "Please contact 2M Nutrition if you need assistance.";
+            }
+
+            async function checkPaymentStatus() {
+                if (requestInProgress || paymentCompleted) {
+                    return;
+                }
+
+                requestInProgress = true;
+                checkButton.disabled = true;
+
+                try {
+                    const response = await fetch("/api/payment-status", {
+                        method: "POST",
+                        credentials: "same-origin",
+                        cache: "no-store",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            paymentReference: attempt.paymentReference,
+                            statusToken: attempt.statusToken
+                        })
+                    });
+
+                    let result;
+
+                    try {
+                        result = await response.json();
+                    } catch (error) {
+                        throw new Error("Invalid server response.");
+                    }
+
+                    if (!response.ok || !result || result.success !== true) {
+                        if (response.status === 404) {
+                            throw new Error(
+                                "Payment status could not be found. Please contact 2M Nutrition."
+                            );
+                        }
+
+                        if (response.status === 429) {
+                            throw new Error(
+                                "Too many checks. Please wait a little before trying again."
+                            );
+                        }
+
+                        throw new Error(
+                            result.message ||
+                            "Unable to check payment status right now."
+                        );
+                    }
+
+                    if (result.paymentStatus === "verified") {
+                        const order = result.order;
+
+                        if (
+                            !order ||
+                            typeof order.orderNumber !== "string" ||
+                            !order.orderNumber.trim() ||
+                            order.paymentStatus !== "paid" ||
+                            order.paymentMethod !== "Mobile Money" ||
+                            !Number.isFinite(Number(order.total))
+                        ) {
+                            throw new Error(
+                                "The order confirmation could not be validated."
+                            );
+                        }
+
+                        paymentCompleted = true;
+                        stopPolling();
+
+                        const confirmedOrder = {
+                            orderNumber: order.orderNumber,
+                            total: Number(order.total),
+                            paymentMethod: order.paymentMethod,
+                            paymentStatus: order.paymentStatus,
+                            orderStatus: order.orderStatus
+                        };
+
+                        sessionStorage.setItem(
+                            "2m-last-order",
+                            JSON.stringify(confirmedOrder)
+                        );
+
+                        // Clear the cart only after verified payment and a valid order.
+                        if (
+                            window.TwoMCart &&
+                            typeof window.TwoMCart.save === "function"
+                        ) {
+                            window.TwoMCart.save([]);
+                        } else {
+                            localStorage.removeItem("2m-cart");
+                        }
+
+                        statusElement.textContent = "Payment Successful!";
+                        statusElement.className =
+                            "text-success fw-bold mb-2";
+
+                        verifiedOrderNumber.textContent =
+                            confirmedOrder.orderNumber;
+
+                        viewOrderButton.href =
+                            "order-success.html?order=" +
+                            encodeURIComponent(confirmedOrder.orderNumber) +
+                            "&source=mobile-money";
+
+                        verifiedPanel.classList.remove("d-none");
+                        checkButton.classList.add("d-none");
+                        checkHint.textContent =
+                            "Your order has been created and your payment confirmed.";
+
+                        return;
+                    }
+
+                    if (result.paymentStatus === "rejected") {
+                        showTerminalStatus(
+                            "Payment was rejected. No order was created.",
+                            true
+                        );
+                        return;
+                    }
+
+                    if (result.paymentStatus === "expired") {
+                        showTerminalStatus(
+                            "This payment attempt has expired. Please contact 2M Nutrition before making another payment.",
+                            true
+                        );
+                        return;
+                    }
+
+                    if (result.paymentStatus !== "pending") {
+                        throw new Error(
+                            "The server returned an unknown payment status."
+                        );
+                    }
+
+                    statusElement.textContent =
+                        "Awaiting payment verification...";
+                    statusElement.className =
+                        "payment-status mb-2";
+
+                } catch (error) {
+                    statusElement.textContent =
+                        error.message ||
+                        "Unable to check payment status. Please try again.";
+
+                    statusElement.className =
+                        "text-warning fw-bold mb-2";
+
+                } finally {
+                    requestInProgress = false;
+
+                    if (!paymentCompleted && !checkButton.classList.contains("d-none")) {
+                        checkButton.disabled = false;
+                    }
+                }
+            }
+
+            checkButton.addEventListener("click", checkPaymentStatus);
+
+            pollingTimer = setInterval(
+                checkPaymentStatus,
+                5000
+            );
+
+            document.addEventListener("visibilitychange", function () {
+                if (!document.hidden && !paymentCompleted) {
+                    checkPaymentStatus();
+                }
+            });
+
+            checkPaymentStatus();
+        })();
+    </script>
+
+    <script src="//cdn.conveythis.com/javascript/conveythis.js?api_key=pub_2663548b866969836cf72d95d6c45199"></script>
+
+</body>
+</html>

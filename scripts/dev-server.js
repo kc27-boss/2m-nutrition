@@ -5,6 +5,10 @@ import { fileURLToPath } from "node:url";
 import "dotenv/config";
 import catalogHandler from "../api/catalog.js";
 import adminOrdersHandler from "../api/admin-orders.js";
+import adminPaymentAttemptsHandler from "../api/admin-payment-attempts.js";
+import paymentAttemptsHandler from "../api/payment-attempts.js";
+import testDbHandler from "../api/test-db.js";
+import paymentStatusHandler from "../api/payment-status.js";
 import apiHandler from "../api/[...path].js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -85,6 +89,14 @@ const server = http.createServer(async (req, res) => {
                 await catalogHandler(vercelReq, res);
             } else if (pathname === "/api/admin-orders") {
                 await adminOrdersHandler(vercelReq, res);
+            } else if (pathname === "/api/admin-payment-attempts") {
+                await adminPaymentAttemptsHandler(vercelReq, res);
+            } else if (pathname === "/api/payment-attempts") {
+                await paymentAttemptsHandler(vercelReq, res);
+            } else if (pathname === "/api/payment-status") {
+                await paymentStatusHandler(vercelReq, res);
+            } else if (pathname === "/api/test-db") {
+                await testDbHandler(vercelReq, res);
             } else {
                 await apiHandler(vercelReq, res);
             }
@@ -101,7 +113,16 @@ const server = http.createServer(async (req, res) => {
     if (pathname === "/") pathname = "/index.html";
 
     const relativePath = pathname.replace(/^\/+/, "");
-    const filePath = path.resolve(root, relativePath);
+    let filePath = path.resolve(root, relativePath);
+
+    // Support clean URLs in the local development server.
+    if (
+        !path.extname(filePath) &&
+        !fs.existsSync(filePath) &&
+        fs.existsSync(filePath + ".html")
+    ) {
+        filePath += ".html";
+    }
 
     if (!filePath.startsWith(root + path.sep) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
         res.statusCode = 404;
@@ -118,3 +139,4 @@ server.listen(port, "127.0.0.1", () => {
     console.log(`2M Nutrition local server: http://localhost:${port}`);
     console.log(`Dashboard: http://localhost:${port}/admin/index.html`);
 });
+
