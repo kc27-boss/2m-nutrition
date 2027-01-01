@@ -2872,3 +2872,341 @@ button {
         margin: 12px 0;
     }
 }
+
+
+/* =========================================
+   2M NUTRITION - IMPROVED FOOTER
+   Keeps the original green, orange and white
+========================================= */
+
+.main-footer {
+    background: #f7faf7;
+    border-top: 3px solid var(--primary-green);
+    padding: 55px 0 0;
+    margin-top: 35px;
+}
+
+.main-footer .container {
+    max-width: 1200px;
+}
+
+.main-footer h5 {
+    color: var(--dark-text);
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 20px;
+    position: relative;
+    padding-bottom: 10px;
+}
+
+.main-footer h5::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 35px;
+    height: 3px;
+    border-radius: 5px;
+    background: var(--orange);
+}
+
+.main-footer p {
+    color: #626b63;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-bottom: 12px;
+}
+
+.main-footer ul li {
+    margin-bottom: 11px;
+}
+
+.main-footer ul li a {
+    color: #626b63;
+    font-size: 13px;
+    transition: all 0.25s ease;
+}
+
+.main-footer ul li a:hover {
+    color: var(--primary-green);
+    padding-left: 5px;
+}
+
+.main-footer p i {
+    color: var(--primary-green);
+    font-size: 17px;
+    margin-right: 9px;
+}
+
+/* Location icon only */
+.main-footer p:has(.bi-geo-alt),
+.main-footer p:has(.bi-geo-alt-fill) {
+    font-size: 0;
+    margin-bottom: 15px;
+}
+
+.main-footer p:has(.bi-geo-alt) i,
+.main-footer p:has(.bi-geo-alt-fill) i {
+    font-size: 23px;
+    margin: 0;
+    color: var(--primary-green);
+}
+
+/* Footer logo */
+.footer-logo {
+    margin-bottom: 18px;
+}
+
+.footer-logo .logo-number {
+    font-size: 45px;
+}
+
+.footer-logo .logo-text {
+    font-size: 18px;
+}
+
+/* Social links */
+.main-footer .footer-socials {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.main-footer .footer-socials a {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e8f3e9;
+    color: var(--primary-green);
+    font-size: 17px;
+    transition: all 0.25s ease;
+}
+
+.main-footer .footer-socials a:hover {
+    background: var(--primary-green);
+    color: #fff;
+    transform: translateY(-4px);
+}
+
+/* Footer bottom */
+.footer-bottom {
+    background: var(--primary-green);
+    color: #fff;
+    padding: 20px 0;
+    margin-top: 40px;
+}
+
+.footer-bottom p {
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* About page footer consistency */
+.about-page-footer {
+    background: var(--primary-green);
+    color: #fff;
+}
+
+/* Mobile footer */
+@media (max-width: 767px) {
+    .main-footer {
+        padding-top: 35px;
+        margin-top: 20px;
+    }
+
+    .main-footer .row {
+        row-gap: 28px;
+    }
+
+    .main-footer h5 {
+        margin-bottom: 15px;
+    }
+
+    .main-footer ul li {
+        margin-bottom: 9px;
+    }
+
+    .main-footer p,
+    .main-footer ul li a {
+        font-size: 12px;
+    }
+
+    .footer-bottom {
+        margin-top: 25px;
+        padding: 17px 12px;
+    }
+
+    .footer-bottom p {
+        justify-content: center;
+        text-align: center;
+        font-size: 11px;
+    }
+
+    .main-footer .footer-socials {
+        gap: 12px;
+    }
+}
+
+/* =====================================
+   2M NUTRITION - IMPROVED FOOTER
+===================================== */
+
+.main-footer {
+    background: #f5faf5;
+    border-top: 3px solid var(--primary-green);
+    padding: 45px 0 0;
+    margin-top: 35px;
+}
+
+.main-footer h5 {
+    color: var(--dark-green);
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 18px;
+    position: relative;
+}
+
+.main-footer h5::after {
+    content: "";
+    display: block;
+    width: 35px;
+    height: 3px;
+    background: var(--orange);
+    margin-top: 8px;
+    border-radius: 5px;
+}
+
+.main-footer p {
+    color: #555;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-bottom: 12px;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+.main-footer ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.main-footer ul li {
+    margin-bottom: 11px;
+}
+
+.main-footer ul li a {
+    color: #444;
+    font-size: 13px;
+    text-decoration: none;
+    white-space: normal;
+    transition: all .25s ease;
+}
+
+.main-footer ul li a:hover {
+    color: var(--primary-green);
+    padding-left: 5px;
+}
+
+/* Contact details */
+.main-footer p i {
+    color: var(--primary-green);
+    font-size: 17px;
+    margin-right: 9px;
+    vertical-align: middle;
+}
+
+/* Keep contact information together */
+.main-footer .footer-contact p {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+}
+
+.main-footer .footer-contact p i {
+    flex-shrink: 0;
+    margin-right: 0;
+    margin-top: 3px;
+}
+
+/* Footer logo */
+.footer-logo {
+    margin-bottom: 18px;
+    max-width: 160px;
+}
+
+/* Social media icons */
+.main-footer .footer-socials {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.main-footer .footer-socials a {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--primary-green);
+    color: white;
+    border-radius: 50%;
+    font-size: 16px;
+    text-decoration: none;
+    transition: all .25s ease;
+}
+
+.main-footer .footer-socials a:hover {
+    background: var(--orange);
+    transform: translateY(-3px);
+}
+
+/* Bottom copyright section */
+.footer-bottom {
+    background: var(--dark-green);
+    color: white;
+    padding: 18px 0;
+    margin-top: 35px;
+}
+
+.footer-bottom p {
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* Mobile footer */
+@media (max-width: 767px) {
+    .main-footer {
+        padding-top: 30px;
+    }
+
+    .main-footer h5 {
+        margin-top: 12px;
+    }
+
+    .main-footer p,
+    .main-footer ul li a {
+        font-size: 13px;
+    }
+
+    .footer-bottom p {
+        justify-content: center;
+        text-align: center;
+        line-height: 1.7;
+    }
+}
