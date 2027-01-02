@@ -1,0 +1,973 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Checkout | 2M Nutrition</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body>
+
+    <!-- ANNOUNCEMENT BAR -->
+    <!-- TOP ANNOUNCEMENT BAR -->
+ <div class="announcement-bar">
+        <div class="container">
+            <div class="announcement-content">
+
+                <!-- DELIVERY MESSAGE -->
+                <p>
+                    <i class="bi bi-truck"></i>
+                    Free delivery in Kampala on orders over UGX 100,000
+                    <span class="announcement-divider">?</span>
+                    Call +256 779 211 787
+                </p>
+
+                <!-- SOCIAL MEDIA ICONS -->
+                <div class="announcement-socials">
+
+                    <a href="" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                        <i class="bi bi-facebook"></i>
+                    </a>
+
+                    <a href="#" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                        <i class="bi bi-instagram"></i>
+                    </a>
+
+                    <a href="#" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+                        <i class="bi bi-tiktok"></i>
+                    </a>
+
+                    <a href="https://wa.me/256779211787" target="_blank" rel="noopener noreferrer"
+                        aria-label="WhatsApp">
+                        <i class="bi bi-whatsapp"></i>
+                    </a>
+                    <a href="https://www.youtube.com/channel/UC14BoqLnvBlpR1-a1ddymjQ" target="_blank" rel="noopener noreferrer"
+                        aria-label="WhatsApp">
+                        <i class="bi bi-youtube"></i>
+
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    
+  
+
+<!-- NAVIGATION -->
+<header class="main-header">
+
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+
+            <!-- LOGO -->
+            <a class="navbar-brand" href="/">
+                <span class="logo-number">2M</span>
+                <span class="logo-text">
+                    Nutritional
+                    <strong>Supplements</strong>
+                </span>
+            </a>
+
+            <!-- MOBILE MENU BUTTON -->
+            <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavigation"
+                aria-controls="mainNavigation"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- NAVIGATION CONTENT -->
+            <div class="collapse navbar-collapse" id="mainNavigation">
+
+                <!-- MAIN LINKS -->
+                <ul class="navbar-nav mx-auto">
+
+                    <!-- HOME -->
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/">
+                            Home
+                        </a>
+                    </li>
+
+                    <!-- SHOP DROPDOWN -->
+                    <li class="nav-item dropdown">
+
+                        <a class="nav-link dropdown-toggle"
+                            href="/pages/shop.html"
+                            role="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
+                            Shop
+                        </a>
+
+                        <ul class="dropdown-menu">
+
+                            <li>
+                                <a class="dropdown-item" href="/pages/shop.html">
+                                    All Products
+                                </a>
+                            </li>
+
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" href="/pages/categories/weight-management.html">
+                                    Weight Management
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" href="/pages/categories/kids-health.html">
+                                    Kids Health
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" href="/pages/categories/womens-health.html">
+                                    Women's Health
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" href="/pages/categories/mens-health.html">
+                                    Men's Health
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" href="/pages/categories/body-building.html">
+                                    Body Building Supplements
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" href="/pages/categories/personal-care.html">
+                                    Personal Care
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" href="/pages/categories/detox-wellness.html">
+                                    Detox &amp; Wellness
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" href="/pages/categories/organic-beverages.html">
+                                    Organic Beverages
+                                </a>
+                            </li>
+
+                        </ul>
+                    </li>
+
+                    <!-- ABOUT -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="/pages/about.html">
+                            About
+                        </a>
+                    </li>
+
+                    <!-- CONTACT -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="/pages/contact.html">
+                            Contact
+                        </a>
+                    </li>
+
+                </ul>
+
+                <!-- CONVEYTHIS LANGUAGE SELECTOR -->
+                <div class="language-switcher ms-lg-3 me-lg-3"
+                    id="language-switcher">
+
+                    <i class="bi bi-globe"></i>
+
+                </div>
+
+                <!-- SEARCH BUTTON -->
+                <button class="header-icon"
+                    type="button"
+                    id="searchToggle"
+                    aria-label="Search products"
+                    aria-expanded="false">
+
+                    <i class="bi bi-search"></i>
+
+                </button>
+
+                <!-- SHOPPING CART -->
+                <a class="header-icon cart-icon"
+                    href="/pages/cart.html"
+                    aria-label="Shopping cart">
+
+                    <i class="bi bi-cart3"></i>
+
+                    <span class="cart-count">0</span>
+
+                </a>
+
+            </div>
+        </div>
+    </nav>
+
+    <!-- PRODUCT SEARCH PANEL -->
+    <div class="container search-panel d-none"
+        id="productSearchPanel">
+
+        <input type="search"
+            id="productSearchInput"
+            class="form-control"
+            placeholder="Search our products..."
+            autocomplete="off"
+            aria-label="Search products">
+
+        <div id="productSearchResults"
+            class="search-results">
+        </div>
+
+    </div>
+
+</header>
+
+
+
+
+    <!-- CHECKOUT PAGE -->
+    <main class="checkout-page">
+
+        <div class="container">
+
+            <section class="checkout-heading">
+
+                <div class="checkout-breadcrumb">
+                    <a href="../index.html">Home</a>
+                    <i class="bi bi-chevron-right"></i>
+                    <a href="cart.html">Cart</a>
+                    <i class="bi bi-chevron-right"></i>
+                    <span>Checkout</span>
+                </div>
+
+                <span class="checkout-eyebrow">ALMOST THERE</span>
+
+                <h1>Complete your order<span>.</span></h1>
+
+                <p>
+                    Provide your delivery details and choose how you would
+                    like to pay.
+                </p>
+
+                <div class="checkout-progress">
+
+                    <div class="checkout-progress-step completed">
+                        <span><i class="bi bi-check-lg"></i></span>
+                        <small>Shopping</small>
+                    </div>
+
+                    <div class="checkout-progress-line active"></div>
+
+                    <div class="checkout-progress-step active">
+                        <span>2</span>
+                        <small>Checkout</small>
+                    </div>
+
+                    <div class="checkout-progress-line"></div>
+
+                    <div class="checkout-progress-step">
+                        <span>3</span>
+                        <small>Confirmation</small>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <div class="checkout-layout">
+
+                <!-- CUSTOMER FORM -->
+                <section class="checkout-form-section">
+
+                    <form id="checkoutForm">
+
+                        <!-- CUSTOMER INFORMATION -->
+                        <div class="checkout-card">
+
+                            <div class="checkout-card-heading">
+
+                                <div class="checkout-section-icon">
+                                    <i class="bi bi-person"></i>
+                                </div>
+
+                                <div>
+                                    <h2>Customer information</h2>
+                                    <p>Tell us how to reach you.</p>
+                                </div>
+
+                            </div>
+
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+                                    <label for="firstName">First name</label>
+                                    <input type="text" id="firstName"
+                                        name="firstName"
+                                        class="form-control"
+                                        placeholder="Enter first name"
+                                        maxlength="100"
+                                        required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="lastName">Last name</label>
+                                    <input type="text" id="lastName"
+                                        name="lastName"
+                                        class="form-control"
+                                        placeholder="Enter last name"
+                                        maxlength="100"
+                                        required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="checkoutEmail">Email address</label>
+                                    <input type="email" id="checkoutEmail"
+                                        name="email"
+                                        class="form-control"
+                                        placeholder="you@example.com"
+                                        maxlength="190"
+                                        required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="checkoutPhone">Phone number</label>
+                                    <input type="tel" id="checkoutPhone"
+                                        name="phone"
+                                        class="form-control"
+                                        placeholder="+256 7XX XXX XXX"
+                                        maxlength="30"
+                                        required>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- DELIVERY INFORMATION -->
+                        <div class="checkout-card">
+
+                            <div class="checkout-card-heading">
+
+                                <div class="checkout-section-icon">
+                                    <i class="bi bi-geo-alt"></i>
+                                </div>
+
+                                <div>
+                                    <h2>Delivery information</h2>
+                                    <p>Where should we deliver your order?</p>
+                                </div>
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label for="address">Delivery address</label>
+
+                                <input type="text" id="address"
+                                    name="address"
+                                    class="form-control"
+                                    placeholder="Street, building or area"
+                                    required>
+
+                            </div>
+
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+
+                                    <label for="city">City / Town</label>
+
+                                    <input type="text" id="city"
+                                        name="city"
+                                        class="form-control"
+                                        placeholder="e.g. Kampala"
+                                        required>
+
+                                </div>
+
+                                <div class="col-md-6">
+
+                                    <label for="country">Country</label>
+
+                                    <select id="country"
+                                        name="country"
+                                        class="form-select"
+                                        required>
+
+                                        <option value="Uganda" selected>Uganda</option>
+
+                                    </select>
+
+                                </div>
+
+                            </div>
+
+                            <div class="mt-3">
+
+                                <label for="orderNotes">
+                                    Additional instructions
+                                    <span>(Optional)</span>
+                                </label>
+
+                                <textarea id="orderNotes"
+                                    name="orderNotes"
+                                    class="form-control"
+                                    rows="3"
+                                    placeholder="Any directions or special delivery instructions?"></textarea>
+
+                            </div>
+
+                        </div>
+
+                        <!-- PAYMENT METHOD -->
+                        <div class="checkout-card">
+
+                            <div class="checkout-card-heading">
+
+                                <div class="checkout-section-icon">
+                                    <i class="bi bi-wallet2"></i>
+                                </div>
+
+                                <div>
+                                    <h2>Payment method</h2>
+                                    <p>Choose your preferred payment option.</p>
+                                </div>
+
+                            </div>
+
+                            <div class="payment-options">
+
+                                <label class="payment-option">
+
+                                    <input type="radio"
+                                        name="payment"
+                                        value="Cash on Delivery"
+                                        required>
+
+                                    <span class="payment-option-icon">
+                                        <i class="bi bi-cash-stack"></i>
+                                    </span>
+
+                                    <span class="payment-option-text">
+                                        <strong>Cash on Delivery</strong>
+                                        <small>Pay when your order arrives.</small>
+                                    </span>
+
+                                    <i class="bi bi-check-circle-fill payment-check"></i>
+
+                                </label>
+
+                                <label class="payment-option">
+
+                                    <input type="radio"
+                                        name="payment"
+                                        value="Mobile Money">
+
+                                    <span class="payment-option-icon">
+                                        <i class="bi bi-phone"></i>
+                                    </span>
+
+                                    <span class="payment-option-text">
+                                        <strong>Mobile Money</strong>
+                                        <small>Arrange payment with our team.</small>
+                                    </span>
+
+                                    <i class="bi bi-check-circle-fill payment-check"></i>
+
+                                </label>
+
+                                <label class="payment-option">
+
+                                    <input type="radio"
+                                        name="payment"
+                                        value="Bank Transfer">
+
+                                    <span class="payment-option-icon">
+                                        <i class="bi bi-bank"></i>
+                                    </span>
+
+                                    <span class="payment-option-text">
+                                        <strong>Bank Transfer</strong>
+                                        <small>Arrange bank payment with our team.</small>
+                                    </span>
+
+                                    <i class="bi bi-check-circle-fill payment-check"></i>
+
+                                </label>
+
+                            </div>
+
+                        </div>
+
+                        <!-- SUBMIT BUTTON -->
+                        <button type="submit"
+                            id="placeOrderButton"
+                            class="checkout-submit">
+
+                            Place my order
+                            <i class="bi bi-arrow-right"></i>
+
+                        </button>
+
+                        <p class="checkout-form-note">
+                            <i class="bi bi-shield-check"></i>
+                            Your order will be securely submitted to 2M Nutrition.
+                        </p>
+
+                        <div id="checkoutMessage"
+                            class="alert mt-3"
+                            role="alert"
+                            hidden>
+                        </div>
+
+                    </form>
+
+                </section>
+
+                <!-- ORDER SUMMARY -->
+                <aside class="checkout-summary">
+
+                    <div class="checkout-card checkout-summary-card">
+
+                        <div class="checkout-summary-heading">
+
+                            <div>
+                                <span>YOUR PURCHASE</span>
+                                <h2>Order summary</h2>
+                            </div>
+
+                            <a href="cart.html">Edit cart</a>
+
+                        </div>
+
+                        <div id="checkoutEmpty" hidden>
+
+                            <div class="checkout-empty-icon">
+                                <i class="bi bi-bag"></i>
+                            </div>
+
+                            <h3>Your cart is empty</h3>
+
+                            <p>Add some products before checking out.</p>
+
+                            <a href="shop.html" class="btn-primary-custom">
+                                Explore products
+                            </a>
+
+                        </div>
+
+                        <div id="checkoutItems"></div>
+
+                        <div class="checkout-summary-calculations">
+
+                            <div class="checkout-calculation-row">
+                                <span>Subtotal</span>
+                                <strong id="checkoutSubtotal">UGX 0</strong>
+                            </div>
+
+                            <div class="checkout-calculation-row">
+                                <span>Delivery</span>
+                                <strong id="checkoutDelivery">To be confirmed</strong>
+                            </div>
+
+                            <div class="checkout-grand-total">
+                                <span>Order total</span>
+                                <strong id="checkoutTotal">UGX 0</strong>
+                            </div>
+
+                            <p class="checkout-delivery-note">
+                                Delivery charges will be confirmed by our team.
+                                Kampala orders over UGX 100,000 qualify for free delivery.
+                            </p>
+
+                        </div>
+
+                        <div class="checkout-trust">
+
+                            <div>
+                                <i class="bi bi-shield-check"></i>
+                                <span>Private customer details</span>
+                            </div>
+
+                            <div>
+                                <i class="bi bi-truck"></i>
+                                <span>Convenient delivery</span>
+                            </div>
+
+                            <div>
+                                <i class="bi bi-headset"></i>
+                                <span>Customer support</span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="checkout-help">
+
+                        <i class="bi bi-question-circle"></i>
+
+                        <div>
+                            <strong>Need help with your order?</strong>
+                            <p>Call us on +256 779 211 787.</p>
+                        </div>
+
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="main-footer">
+        <div class="footer-bottom">
+            <div class="container">
+                <p>© 2026 2M Nutrition. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- BOOTSTRAP -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- WEBSITE SCRIPT -->
+    <script src="../assets/js/script.js"></script>
+    <script src="../assets/js/cart.js"></script>
+
+    <!-- CHECKOUT SCRIPT -->
+    <script>
+        "use strict";
+
+        // GET CART
+        function getCheckoutCart() {
+            try {
+                const cart = JSON.parse(
+                    localStorage.getItem("2m-cart") || "[]"
+                );
+
+                return Array.isArray(cart) ? cart : [];
+
+            } catch (error) {
+                return [];
+            }
+        }
+
+        // FORMAT UGX
+        function formatCheckoutPrice(price) {
+            return "UGX " + Number(price || 0).toLocaleString("en-US");
+        }
+
+        // DISPLAY ORDER SUMMARY
+        function renderCheckoutOrder() {
+
+            const cart = getCheckoutCart();
+
+            const container = document.getElementById("checkoutItems");
+            const emptyMessage = document.getElementById("checkoutEmpty");
+
+            const subtotalElement = document.getElementById("checkoutSubtotal");
+            const totalElement = document.getElementById("checkoutTotal");
+            const deliveryElement = document.getElementById("checkoutDelivery");
+
+            container.innerHTML = "";
+
+            let subtotal = 0;
+
+            if (cart.length === 0) {
+
+                emptyMessage.hidden = false;
+
+                subtotalElement.textContent = formatCheckoutPrice(0);
+                totalElement.textContent = formatCheckoutPrice(0);
+                deliveryElement.textContent = "To be confirmed";
+
+                return;
+            }
+
+            emptyMessage.hidden = true;
+
+            cart.forEach(function(item) {
+
+                const quantity = Math.max(1, Number(item.quantity) || 1);
+                const price = Math.max(0, Number(item.price) || 0);
+
+                const itemTotal = price * quantity;
+
+                subtotal += itemTotal;
+
+                const productRow = document.createElement("div");
+                productRow.className = "d-flex justify-content-between gap-3 mb-3";
+
+                const details = document.createElement("div");
+
+                const productName = document.createElement("h6");
+                productName.className = "fw-bold mb-1";
+                productName.textContent = item.name || "Product";
+
+                const productQuantity = document.createElement("small");
+                productQuantity.className = "text-muted";
+                productQuantity.textContent = "Quantity: " + quantity;
+
+                details.appendChild(productName);
+                details.appendChild(productQuantity);
+
+                const productPrice = document.createElement("strong");
+                productPrice.textContent = formatCheckoutPrice(itemTotal);
+
+                productRow.appendChild(details);
+                productRow.appendChild(productPrice);
+
+                container.appendChild(productRow);
+
+                const separator = document.createElement("hr");
+                container.appendChild(separator);
+
+            });
+
+            subtotalElement.textContent = formatCheckoutPrice(subtotal);
+            totalElement.textContent = formatCheckoutPrice(subtotal);
+            deliveryElement.textContent = "To be confirmed";
+        }
+
+        // INITIALIZE SUMMARY
+        renderCheckoutOrder();
+
+        // SHOW CHECKOUT MESSAGE
+        function showCheckoutMessage(message, type) {
+
+            const element = document.getElementById("checkoutMessage");
+
+            element.className = "alert alert-" + type + " mt-3";
+            element.textContent = message;
+            element.hidden = false;
+
+            element.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest"
+            });
+        }
+
+        // SUBMIT ORDER TO TIDB THROUGH API
+        document.getElementById("checkoutForm").addEventListener(
+            "submit",
+            async function(event) {
+
+                event.preventDefault();
+
+                const form = this;
+
+                if (!form.reportValidity()) {
+                    return;
+                }
+
+                const cart = getCheckoutCart();
+
+                if (cart.length === 0) {
+
+                    showCheckoutMessage(
+                        "Your cart is empty. Please add products before checking out.",
+                        "warning"
+                    );
+
+                    return;
+                }
+
+                const paymentMethod = document.querySelector(
+                    'input[name="payment"]:checked'
+                );
+
+                if (!paymentMethod) {
+
+                    showCheckoutMessage(
+                        "Please select a payment method.",
+                        "warning"
+                    );
+
+                    return;
+                }
+
+                // VALIDATE PRODUCT IDS
+                const invalidProduct = cart.some(function(item) {
+
+                    return !Number.isSafeInteger(Number(item.id)) ||
+                        Number(item.id) <= 0;
+
+                });
+
+                if (invalidProduct) {
+
+                    showCheckoutMessage(
+                        "Your cart contains an invalid product. Please return to the shop and add the products again.",
+                        "danger"
+                    );
+
+                    return;
+                }
+
+                const button = document.getElementById("placeOrderButton");
+
+                const originalButtonHTML = button.innerHTML;
+
+                // CUSTOMER AND ORDER DATA
+                const orderData = {
+
+                    firstName: document.getElementById("firstName").value.trim(),
+
+                    lastName: document.getElementById("lastName").value.trim(),
+
+                    email: document.getElementById("checkoutEmail").value.trim(),
+
+                    phone: document.getElementById("checkoutPhone").value.trim(),
+
+                    address: document.getElementById("address").value.trim(),
+
+                    city: document.getElementById("city").value.trim(),
+
+                    country: document.getElementById("country").value,
+
+                    orderNotes: document.getElementById("orderNotes").value.trim(),
+
+                    paymentMethod: paymentMethod.value,
+
+                    // Only send product IDs and quantities.
+                    // The backend calculates official prices from TiDB.
+                    items: cart.map(function(item) {
+
+                        return {
+                            id: Number(item.id),
+                            quantity: Number(item.quantity)
+                        };
+
+                    })
+
+                };
+
+                try {
+
+                    button.disabled = true;
+
+                    button.innerHTML =
+                        '<span class="spinner-border spinner-border-sm me-2"></span>Placing your order...';
+
+                    const response = await fetch("/api/orders", {
+
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Accept": "application/json",
+                            "Idempotency-Key":
+                                sessionStorage.getItem("2m-checkout-key") ||
+                                (() => {
+                                    const key =
+                                        crypto.randomUUID
+                                            ? crypto.randomUUID()
+                                            : String(Date.now()) + "-" + Math.random();
+                                    sessionStorage.setItem("2m-checkout-key", key);
+                                    return key;
+                                })()
+                        },
+
+                        body: JSON.stringify(orderData)
+
+                    });
+
+                    let result;
+
+                    try {
+                        result = await response.json();
+                    } catch (error) {
+                        throw new Error(
+                            "The server returned an invalid response. Please try again."
+                        );
+                    }
+
+                    if (!response.ok || !result.success) {
+
+                        throw new Error(
+                            result.message || "Unable to place your order."
+                        );
+
+                    }
+
+                    if (!result.order || !result.order.orderNumber) {
+                        throw new Error(
+                            "The server did not return a valid order confirmation."
+                        );
+                    }
+
+                    sessionStorage.removeItem("2m-checkout-key");
+
+                    // CLEAR CART AFTER DATABASE SUCCESS
+                    if (window.TwoMCart) {
+
+                        window.TwoMCart.save([]);
+
+                    } else {
+
+                        localStorage.removeItem("2m-cart");
+
+                    }
+
+                    // SAVE ORDER CONFIRMATION
+                    sessionStorage.setItem(
+                        "2m-last-order",
+                        JSON.stringify(result.order)
+                    );
+
+                    // REDIRECT TO SUCCESS PAGE
+                    window.location.href =
+                        "order-success.html?order=" +
+                        encodeURIComponent(result.order.orderNumber);
+
+                } catch (error) {
+
+                    console.error("Checkout error:", error);
+
+                    showCheckoutMessage(
+                        error.message || "Something went wrong. Please try again.",
+                        "danger"
+                    );
+
+                    button.disabled = false;
+                    button.innerHTML = originalButtonHTML;
+
+                }
+
+            }
+        );
+
+    </script>
+
+    <!-- CONVEYTHIS -->
+    <script src="//cdn.conveythis.com/javascript/conveythis.js?api_key=pub_2663548b866969836cf72d95d6c45199"></script>
+
+</body>
+</html>

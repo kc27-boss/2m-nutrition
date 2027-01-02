@@ -267,6 +267,59 @@ function productCard(product) {
     `;
 }
 
+function shopProductCard(product) {
+    const id = Number(product.id);
+    const name = escapeHTML(product.name);
+    const image = escapeHTML(getImagePath(product.image));
+    const slug = encodeURIComponent(String(product.slug || ""));
+    const stock = getAvailableStock(product);
+    const numericPrice = Number(product.price);
+    const priceLabel = Number.isFinite(numericPrice) && numericPrice > 0
+        ? "UGX " + numericPrice.toLocaleString("en-UG")
+        : "Contact us";
+    const inStock = stock > 0;
+
+    return `
+        <article class="premium-product-card">
+            <div class="premium-product-image">
+                ${inStock
+                    ? '<span class="premium-stock-badge"><i class="bi bi-check-circle-fill"></i> In stock</span>'
+                    : '<span class="premium-stock-badge is-out"><i class="bi bi-x-circle-fill"></i> Out of stock</span>'}
+                <a href="product.html?slug=${slug}" aria-label="View ${name}">
+                    <img
+                        src="${image}"
+                        alt="${name}"
+                        loading="lazy"
+                        onerror="this.onerror=null;this.src='https://placehold.co/400x400/f3f7f3/777777?text=Image+pending'"
+                    >
+                </a>
+            </div>
+            <div class="premium-product-info">
+                <p class="premium-product-category">${escapeHTML(product.category_name || "2M Nutrition")}</p>
+                <h3><a href="product.html?slug=${slug}">${name}</a></h3>
+                <div class="premium-product-bottom">
+                    <strong class="premium-product-price">${priceLabel}</strong>
+                    <span class="premium-stock-copy">${inStock ? stock + " available" : "Unavailable"}</span>
+                </div>
+                <div class="premium-product-actions">
+                    <button
+                        type="button"
+                        class="premium-add-button"
+                        onclick="addToCart(${id})"
+                        ${inStock ? "" : "disabled"}
+                    >
+                        <i class="bi bi-cart-plus"></i>
+                        ${inStock ? "Add to Cart" : "Out of Stock"}
+                    </button>
+                    <a class="premium-details-button" href="product.html?slug=${slug}" aria-label="View details for ${name}">
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </article>
+    `;
+}
+
 
 // =====================================
 // GET CATALOGUE FROM CACHE OR DATABASE
@@ -415,18 +468,18 @@ async function loadCatalogue(forceRefresh = false) {
 
         // MAIN SHOP PAGE
         if (shopGrid) {
-            const categories = {};
             const categoryFilter = document.getElementById("categoryFilter");
             const availabilityFilter = document.getElementById("availabilityFilter");
             const shopSort = document.getElementById("shopSort");
+            const shopSearch = document.getElementById("shopSearch");
+            const resultsCount = document.getElementById("shopResultsCount");
+            const collectionTitle = document.getElementById("shopCollectionTitle");
             const activeProducts = products.filter(product =>
                 String(product.status || "").toLowerCase() === "active"
             );
 
             if (categoryFilter && categoryFilter.options.length === 1) {
-                [...new Set(activeProducts
-                    .map(product => product.category_name)
-                    .filter(Boolean))]
+                [...new Set(activeProducts.map(product => product.category_name).filter(Boolean))]
                     .sort((a, b) => a.localeCompare(b))
                     .forEach(categoryName => {
                         const option = document.createElement("option");
@@ -439,6 +492,7 @@ async function loadCatalogue(forceRefresh = false) {
             const selectedCategory = categoryFilter?.value || "";
             const selectedAvailability = availabilityFilter?.value || "";
             const sortMode = shopSort?.value || "featured";
+            const searchQuery = shopSearch?.value.trim().toLowerCase() || "";
 
             let filteredProducts = activeProducts.filter(product => {
                 if (selectedCategory && product.category_name !== selectedCategory) {
@@ -449,6 +503,7 @@ async function loadCatalogue(forceRefresh = false) {
 
                 if (selectedAvailability === "in-stock" && stock <= 0) return false;
                 if (selectedAvailability === "out-of-stock" && stock > 0) return false;
+                if (searchQuery && !String(product.name || "").toLowerCase().includes(searchQuery)) return false;
                 return true;
             });
 
@@ -460,36 +515,28 @@ async function loadCatalogue(forceRefresh = false) {
                 return Number(a.id) - Number(b.id);
             });
 
-            filteredProducts.forEach(product => {
-                if (String(product.status || "").toLowerCase() !== "active") {
-                    return;
-                }
+            if (collectionTitle) {
+                collectionTitle.textContent = selectedCategory || (searchQuery ? "Search results" : "All products");
+            }
 
-                const categoryName = product.category_name || "Other Products";
+            if (resultsCount) {
+                resultsCount.textContent = `${filteredProducts.length} ${filteredProducts.length === 1 ? "product" : "products"} found`;
+            }
 
-                if (!categories[categoryName]) {
-                    categories[categoryName] = [];
-                }
-
-                categories[categoryName].push(product);
+            document.querySelectorAll(".shop-category-chip").forEach(button => {
+                button.classList.toggle("is-active", Boolean(selectedCategory) && button.dataset.category === selectedCategory);
             });
 
-            shopGrid.innerHTML = Object.entries(categories)
-                .map(([categoryName, categoryProducts]) => `
-                    <section class="shop-category mb-5">
-
-                        <div class="section-heading">
-                            <h2>${escapeHTML(categoryName)}</h2>
-                            <span></span>
-                        </div>
-
-                        <div class="row g-3">
-                            ${categoryProducts.map(product => productCard(product)).join("")}
-                        </div>
-
-                    </section>
-                `)
-                .join("");
+            shopGrid.innerHTML = filteredProducts.length
+                ? filteredProducts.map(product => shopProductCard(product)).join("")
+                : `
+                    <div class="shop-empty-state">
+                        <i class="bi bi-search"></i>
+                        <h3>No products found</h3>
+                        <p>Try another search, category or availability filter.</p>
+                        <button type="button" onclick="resetShopFilters()">Clear all filters</button>
+                    </div>
+                `;
         }
 
         // Notify search and other catalogue listeners.
@@ -719,7 +766,64 @@ function initializeShopFilters() {
             loadCatalogue(false);
         });
     });
+
+    const shopSearch = document.getElementById("shopSearch");
+    const clearSearch = document.getElementById("clearShopSearch");
+
+    if (shopSearch) {
+        shopSearch.addEventListener("input", function () {
+            if (clearSearch) clearSearch.hidden = !shopSearch.value;
+            loadCatalogue(false);
+        });
+    }
+
+    if (clearSearch) {
+        clearSearch.addEventListener("click", function () {
+            if (!shopSearch) return;
+            shopSearch.value = "";
+            clearSearch.hidden = true;
+            shopSearch.focus();
+            loadCatalogue(false);
+        });
+    }
+
+    document.querySelectorAll(".shop-category-chip").forEach(button => {
+        button.addEventListener("click", function () {
+            const categoryFilter = document.getElementById("categoryFilter");
+            if (!categoryFilter) return;
+
+            const categoryName = button.dataset.category || "";
+            categoryFilter.value = categoryName;
+            loadCatalogue(false);
+            document.getElementById("shopCollection")?.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        });
+    });
+
+    const clearCategoryFilter = document.getElementById("clearCategoryFilter");
+    if (clearCategoryFilter) {
+        clearCategoryFilter.addEventListener("click", resetShopFilters);
+    }
 }
+
+function resetShopFilters() {
+    const categoryFilter = document.getElementById("categoryFilter");
+    const availabilityFilter = document.getElementById("availabilityFilter");
+    const shopSort = document.getElementById("shopSort");
+    const shopSearch = document.getElementById("shopSearch");
+    const clearSearch = document.getElementById("clearShopSearch");
+
+    if (categoryFilter) categoryFilter.value = "";
+    if (availabilityFilter) availabilityFilter.value = "";
+    if (shopSort) shopSort.value = "featured";
+    if (shopSearch) shopSearch.value = "";
+    if (clearSearch) clearSearch.hidden = true;
+
+    loadCatalogue(false);
+}
+window.resetShopFilters = resetShopFilters;
 
 
 // =====================================
